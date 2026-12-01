@@ -48,7 +48,7 @@ npm start
 npm run sync
 ```
 
-构建版本需同步更新 `src/constants.js`、`index.html`、`sw.js` 与 `manifest.webmanifest`，当前为 `2026.11.23-r28`。
+构建版本需同步更新 `src/constants.js`、`index.html`、`sw.js` 与 `manifest.webmanifest`，当前为 `2026.12.01-r29`。
 
 ### 代码结构说明（改代码前请先看）
 
@@ -74,3 +74,7 @@ node scripts/probability-audit.mjs --all  # 全部可用历史
 ```
 
 输出特码均匀性（卡方）、遗漏无记忆、各档命中率 z 检验、综合评分 AUC、档位包含关系、温度计标签基线、期望亏损。详见 `docs/probability-review.md` 与 `docs/ux-review.md`。
+
+### 开奖数据自动更新
+
+页面打开后会自动检查并同步连续的新期；页面在前台时约每 5 分钟检查一次，恢复前台或重新联网时也会检查（有频率限制）。同步只写入本机，缺期、冲突或无效号码不会写入；也可以随时点击「一键同步」。页面关闭后不会在浏览器后台运行：仓库底库依赖 GitHub Actions 定时抓取和 GitHub Pages 部署，上游发布时间、网络、Actions 调度及部署延迟都可能影响时效。状态栏会提示无新期或同步失败，不能保证开奖后立刻获得数据。

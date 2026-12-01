@@ -707,3 +707,32 @@ test('热度阈值按窗口二项基线推导，全奖口径也能标出冷号�
     dom.window.close();
   }
 });
+
+test('自动同步在前台启动并限频，离线或隐藏时不请求，清理监听', async () => {
+  const { startAutoSync } = await import('../src/note-sync.js');
+  const doc = new EventTarget();
+  doc.hidden = false;
+  const win = new EventTarget();
+  win.navigator = { onLine: true };
+  let initial, interval;
+  win.setTimeout = fn => { initial = fn; return 1; };
+  win.setInterval = fn => { interval = fn; return 2; };
+  win.clearTimeout = () => {};
+  win.clearInterval = () => {};
+  let calls = 0;
+  const stop = startAutoSync({ run: async () => { calls++; }, doc, win, intervalMs: 60000 });
+  doc.hidden = true;
+  await initial();
+  assert.equal(calls, 0);
+  doc.hidden = false;
+  win.navigator.onLine = false;
+  await interval();
+  assert.equal(calls, 0);
+  win.navigator.onLine = true;
+  await initial();
+  await interval();
+  assert.equal(calls, 1);
+  stop();
+  win.dispatchEvent(new Event('online'));
+  assert.equal(calls, 1);
+});

@@ -102,7 +102,7 @@ async function syncNow() {
       if (remote.length) { rows = planSync(local, remote); from = '上游开奖源'; }
       else if (!sources.length) throw new Error('网络或数据源暂时不可用，请稍后重试');
       else {
-        setSyncState('warn', `⚠️ 没有更新的期次：仓库与上游的最新仍是 ${localLatest}（不是失败，稍后再试即可）`);
+        setSyncState('warn', `⚠️ 仓库暂无新期次（本地最新 ${localLatest}）；上游暂不可用，请稍后重试`);
         return;
       }
     }
@@ -123,7 +123,31 @@ async function syncNow() {
     button.setAttribute('aria-busy', 'false');
   }
 }
+// 页面打开时自动检查，保持前台时每五分钟重试；恢复前台或联网后也检查。
+// 页面关闭后由仓库的 Actions 更新底库，浏览器不能在关闭时运行。
+export function startAutoSync({ run, doc, win, intervalMs = 5 * 60 * 1000, initialDelayMs = 3000 }) {
+  let lastAttempt = 0;
+  let running = false;
+  const check = async () => {
+    if (running || doc.hidden || win.navigator.onLine === false || Date.now() - lastAttempt < intervalMs) return;
+    running = true;
+    lastAttempt = Date.now();
+    try { await run(); } finally { running = false; }
+  };
+  const initial = win.setTimeout(check, initialDelayMs);
+  const timer = win.setInterval(check, intervalMs);
+  doc.addEventListener('visibilitychange', check);
+  win.addEventListener('online', check);
+  return () => {
+    win.clearTimeout(initial);
+    win.clearInterval(timer);
+    doc.removeEventListener('visibilitychange', check);
+    win.removeEventListener('online', check);
+  };
+}
+
 if (typeof document !== 'undefined') {
   document.getElementById('syncNow').addEventListener('click', syncNow);
+  startAutoSync({ run: syncNow, doc: document, win: window });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
