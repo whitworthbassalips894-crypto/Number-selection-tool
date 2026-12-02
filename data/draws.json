@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-02T13:25:12.387Z",
+  "updatedAt": "2026-12-02T13:53:14.621Z",
   "source": "https://2026kj.zkclhb.com:2025/am.html",
-  "totalCount": 1796,
-  "latestId": "2026-335",
-  "latestDate": "2026-12-01",
+  "totalCount": 1797,
+  "latestId": "2026-336",
+  "latestDate": "2026-12-02",
   "years": [
     2026,
     2025,
@@ -12,6 +12,40 @@
     2022
   ],
   "draws": [
+    {
+      "id": "2026-336",
+      "year": 2026,
+      "period": "336",
+      "periodNum": 336,
+      "date": "2026-12-02",
+      "numbers": [
+        33,
+        25,
+        17,
+        42,
+        7,
+        46
+      ],
+      "special": 2,
+      "colors": [
+        "green",
+        "blue",
+        "green",
+        "blue",
+        "red",
+        "red",
+        "red"
+      ],
+      "zodiacs": [
+        "狗",
+        "马",
+        "虎",
+        "牛",
+        "鼠",
+        "鸡",
+        "蛇"
+      ]
+    },
     {
       "id": "2026-335",
       "year": 2026,
