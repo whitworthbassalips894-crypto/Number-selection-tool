@@ -123,9 +123,9 @@ async function syncNow() {
     button.setAttribute('aria-busy', 'false');
   }
 }
-// 页面打开时自动检查，保持前台时每五分钟重试；恢复前台或联网后也检查。
+// 页面打开时自动检查，保持前台时每分钟重试；恢复前台或联网后也检查。
 // 页面关闭后由仓库的 Actions 更新底库，浏览器不能在关闭时运行。
-export function startAutoSync({ run, doc, win, intervalMs = 5 * 60 * 1000, initialDelayMs = 3000 }) {
+export function startAutoSync({ run, doc, win, intervalMs = 60 * 1000, initialDelayMs = 3000 }) {
   let lastAttempt = 0;
   let running = false;
   const check = async () => {

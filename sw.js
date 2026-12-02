@@ -4,11 +4,11 @@
  * 设计要点：
  *  1. 缓存名带构建版本号（mark6-nst-<BUILD_ID>），与同域其它工具（Pick-3-out-of-3、lottery-tool）完全隔离。
  *  2. 应用外壳（HTML / JS / CSS / manifest）走「网络优先 + 缓存兜底」，追加 sw=<BUILD_ID> 绕开 HTTP 缓存。
- *  3. 开奖底库（data/draws.js|json）走「缓存优先 + 后台更新」，带 `_r=` 参数时强制走网络。
+ *  3. 开奖底库（data/draws.js|json）走「缓存优先 + 后台更新」，带 `_r=` 参数时只读网络。
  *  4. BUILD_ID 必须与 src/constants.js 的 APP_BUILD、index.html 的 ?v= 参数一致，由单测自动校验。
  */
 
-const BUILD_ID = '2026.12.01-r29';
+const BUILD_ID = '2026.12.01-r30';
 const CACHE_PREFIX = 'mark6-nst-';
 const CACHE_NAME = `${CACHE_PREFIX}${BUILD_ID}`;
 
@@ -147,8 +147,7 @@ self.addEventListener('fetch', (event) => {
         if (forceNetwork) {
           const fresh = await network;
           if (fresh) return fresh;
-          if (cached) return cached;
-          return new Response('离线且无本地缓存', { status: 503, statusText: 'offline' });
+          return new Response('网络不可用，无法检查最新开奖', { status: 503, statusText: 'offline' });
         }
         if (cached) {
           network.catch(() => {});

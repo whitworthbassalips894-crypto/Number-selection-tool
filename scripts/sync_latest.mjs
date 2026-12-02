@@ -186,7 +186,8 @@ export function validateDatabase(merged, previous = []) {
   if (merged.length < previous.length) {
     return { ok: false, reason: `期数从 ${previous.length} 掉到 ${merged.length}，拒绝覆盖` };
   }
-  for (const d of merged.slice(0, 3)) {
+  const existingIds = new Set(previous.map(d => d.id));
+  for (const d of merged.filter((d, i) => i < 3 || !existingIds.has(d.id))) {
     if (!Array.isArray(d.numbers) || d.numbers.length !== 6) {
       return { ok: false, reason: `${d.id} 正码不是 6 个` };
     }
@@ -345,8 +346,8 @@ export async function syncDraws(opts = {}) {
   // 这种情况下只由 maxWaitMin 兜底
   const deadlineBlocks = !isPastDeadline(deadline, startNow);
   const maxWaitMin = Number.isFinite(opts.maxWaitMin) ? opts.maxWaitMin : 0;
-  const intervalSec = Math.max(5, Number(opts.intervalSec) || 60);
-  const maxFetchFailures = Math.max(1, Number(opts.maxFetchFailures) || 10);
+  const intervalSec = Math.max(5, Number(opts.intervalSec) || 30);
+  const maxFetchFailures = Math.max(1, Number(opts.maxFetchFailures) || 30);
   const startedAt = Date.now();
 
   let merged = existing;
@@ -367,9 +368,9 @@ export async function syncDraws(opts = {}) {
     try {
       const { content, label } = await fetchOnce({ ...opts, sleep });
       sourceLabel = label;
-      consecutiveFailures = 0;
       incoming = parseDrawsInput(content);
       if (!incoming.length) throw new Error('页面里解析不出任何开奖记录（站点结构可能变了）');
+      consecutiveFailures = 0;
       anySuccessfulParse = true;
       const res = mergeDraws(existing, incoming);
       merged = res.merged;
