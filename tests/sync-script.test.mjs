@@ -213,3 +213,21 @@ test('门控默认目标日期按中国时间跨年，而非运行机器时区',
   assert.equal(after.waitFor, '2027-01-01');
   assert.equal(after.status, 'needs-sync');
 });
+
+test('连续解析失败达到上限后退出，不会无限等待', async () => {
+  let rounds = 0;
+  const result = await syncDraws({
+    waitFor: TARGET, existing: baseDb(), wait: true, maxWaitMin: 60,
+    maxFetchFailures: 3, dryRun: true,
+    fetchContent: () => { rounds++; return '<html>没有开奖记录</html>'; },
+    sleep: async () => {}
+  });
+  assert.equal(rounds, 3);
+  assert.equal(result.status, 'fetch-failed');
+});
+
+test('批量补录时校验所有新增开奖，而不只检查前三期', () => {
+  const previous = [{ id: '2026-301', numbers: [1, 2, 3, 4, 5, 6], special: 7 }];
+  const rows = [305, 304, 303, 302].map(n => ({ id: `2026-${n}`, numbers: [1, 2, 3, 4, 5, 6], special: n === 302 ? 6 : 7 }));
+  assert.equal(validateDatabase([...rows, ...previous], previous).ok, false);
+});
