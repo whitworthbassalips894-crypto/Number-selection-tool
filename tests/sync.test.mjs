@@ -163,13 +163,13 @@ test('describeSourceLag：只差今天这一期（开奖未公布）不算落后
   assert.equal(r.expectedId, '2026-299');
   assert.match(r.message, /落后 1 期/);
   assert.match(r.message, /还没(到点|公布)|还没放榜/, '要明确告诉用户「上游还没放榜」，而不是让人以为工具坏了');
-  assert.match(r.message, /21:40/, '顺带说明开奖公布时间，用户可以自己对表');
+  assert.match(r.message, /21:34/, '顺带说明开奖公布时间，用户可以自己对表');
 });
 
-test('describeSourceLag：落后超过 1 期时，hint 要说明「21:45 起自动抓取、会重试到 23:55」', () => {
+test('describeSourceLag：落后超过 1 期时，hint 要说明「21:34 起自动抓取、会重试到 23:55」', () => {
   const r = describeSourceLag({ id: '2026-298', year: 2026, periodNum: 298, date: '2026-10-25' }, '2026-10-29');
   assert.equal(r.stale, true);
-  assert.match(r.hint, /21:45/);
+  assert.match(r.hint, /21:34/);
   assert.match(r.hint, /23:55/);
   assert.match(r.hint, /sync-draws/);
 });

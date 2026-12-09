@@ -35,7 +35,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_CONFIG } from '../src/constants.js';
-import { chinaDate, chinaClock } from '../src/china-time.js';
+import { chinaDate, chinaClock, dueDrawDate } from '../src/china-time.js';
 import { mergeDraws, parseDrawsInput } from '../src/parser.js';
 import { writeDatabaseFiles } from './build_history_db.mjs';
 
@@ -237,7 +237,7 @@ export async function commitAndPush(opts = {}) {
     sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   } = opts;
 
-  runGit(['add', 'data/draws.json', 'data/draws.js']);
+  runGit(['add', 'data/draws.json', 'data/draws.js', 'index.html']);
   const staged = runGit(['diff', '--staged', '--quiet'], { allowFail: true });
   if (staged.ok) return { committed: false, pushed: false, reason: '没有变化' };
 
@@ -512,7 +512,8 @@ async function cli() {
   const inActions = process.env.GITHUB_ACTIONS === 'true';
   const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
 
-  // CI 默认行为：定时任务 → 等到今天这期出现；手动触发 → 抓一次就返回
+  // CI 默认行为：定时任务 → 等待最近应查的开奖（凌晨补前一晚）；手动触发 → 抓一次就返回
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && !args.waitFor) args.waitFor = dueDrawDate();
   if (args.wait === undefined) args.wait = inActions && !manual;
   if (args.commit === undefined) args.commit = inActions && !args.dryRun;
   // 可用环境变量覆盖（不用改代码就能调），默认「等到 23:35 左右」

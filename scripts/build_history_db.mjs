@@ -16,6 +16,25 @@ const DATA_DIR = path.join(ROOT_DIR, 'data');
 const JSON_PATH = path.join(DATA_DIR, 'draws.json');
 const JS_PATH = path.join(DATA_DIR, 'draws.js');
 
+const HTML_PATH = path.join(ROOT_DIR, 'index.html');
+
+// 首屏（包括离线打开）读的是内联数组。只替换数字数据块，不改页面其余内容。
+export function renderInlineDatabase(html, draws) {
+  const block = /const COMPRESSED_DATA = \[[\d,\s\[\]]+\];/g;
+  if (html.match(block)?.length !== 1 || !draws.length) throw new Error('无法定位首页底库或开奖数据为空');
+  const lines = [];
+  const ascending = draws.slice().reverse(); // 仓库降序，首页升序
+  for (let i = 0; i < ascending.length; i += 6) {
+    const tuples = ascending.slice(i, i + 6).map(d => {
+      const tuple = [d.year, d.periodNum, ...d.numbers, d.special];
+      if (tuple.length !== 9 || !tuple.every(Number.isInteger)) throw new Error(`首页底库记录异常：${d.id}`);
+      return JSON.stringify(tuple);
+    });
+    lines.push('  ' + tuples.join(','));
+  }
+  return html.replace(block, `const COMPRESSED_DATA = [\n${lines.join(',\n')}\n];`);
+}
+
 export function writeDatabaseFiles(draws, sourceMeta = {}) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -32,6 +51,7 @@ export function writeDatabaseFiles(draws, sourceMeta = {}) {
     draws
   };
 
+  const html = renderInlineDatabase(fs.readFileSync(HTML_PATH, 'utf8'), draws);
   fs.writeFileSync(JSON_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
 
   const jsContent = `/**
@@ -45,6 +65,7 @@ if (typeof window !== 'undefined') {
 export default INITIAL_DB;
 `;
   fs.writeFileSync(JS_PATH, jsContent, 'utf-8');
+  fs.writeFileSync(HTML_PATH, html, 'utf8');
   return payload;
 }
 
