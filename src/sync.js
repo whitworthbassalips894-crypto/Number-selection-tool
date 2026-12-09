@@ -232,8 +232,8 @@ export function describeSourceLag(localLatest, todayIso, options = {}) {
   const hint = lagPeriods === 0
     ? ''
     : stale
-      ? '仓库文件靠 Actions 每天 21:45 起自动抓取（重试到 23:55）；落后超过 1 天才需要去 Actions 看 sync-draws'
-      : '今天的开奖通常 21:40 之后才公布，还没到点或上游还没放榜';
+      ? '仓库文件靠 Actions 每天 21:34 起自动抓取（重试到 23:55）；落后超过 1 天才需要去 Actions 看 sync-draws'
+      : '北京时间 21:34 起检查今天的开奖；可能还没到点或上游还没放榜';
 
   return {
     ok: true,

@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
-import { createPage } from './helpers/page.mjs';
+import { picker, createPage as loadPage } from './helpers/page.mjs';
 import { planSync } from '../src/note-sync.js';
 import { normalizeDrawRecord } from '../src/parser.js';
 import { NUMBER_TO_COLOR } from '../src/constants.js';
 
-const html = fs.readFileSync('index.html', 'utf8');
+// 号码、热度和锁定快照断言使用 2026-326 收盘时的数据，不随每日抓取漂移。
+const liveHtml = fs.readFileSync('index.html', 'utf8');
+const html = liveHtml.replace(/const COMPRESSED_DATA = (\[[\s\S]*?\]);/, (_, json) => {
+  const snapshot = JSON.parse(json).filter(([y,p]) => y < 2026 || (y === 2026 && p <= 326));
+  return `const COMPRESSED_DATA = ${JSON.stringify(snapshot)};`;
+});
+const createPage = options => loadPage(options, html);
 const data = vm.runInNewContext(html.match(/const COMPRESSED_DATA = (\[[\s\S]*?\]);/)[1]);
 const local = data.map(r => ({
   label: `${r[0]}-${String(r[1]).padStart(3, '0')}`,
@@ -17,7 +23,8 @@ const local = data.map(r => ({
   raw7: r.slice(2),
   usable: new Set(r.slice(2)).size === 7
 }));
-const remote = JSON.parse(fs.readFileSync('data/draws.json')).draws.map(normalizeDrawRecord);
+// 模拟仓库停在页面内置的最后一期；真实仓库会随定时任务继续增长。
+const remote = local.map(r => normalizeDrawRecord({ ...r, numbers: r.raw7 }));
 const fresh = normalizeDrawRecord({
   year: 2026, periodNum: 327, date: '2026-11-23',
   numbers: [1, 2, 3, 4, 5, 6], special: 7
@@ -38,8 +45,13 @@ async function waitForRecommendation(dom) {
   throw new Error('工具2推荐号码未在预期时间内生成');
 }
 
-test('内置仓库底库与 data/draws.json 一致，一键同步只追加连续新期', () => {
-  assert.equal(local.length, remote.length);
+test('历史版本可安全追到最新一期', () => {
+  const db = JSON.parse(fs.readFileSync('data/draws.json'));
+  const rows = planSync(local, db.draws);
+  assert.equal(rows.at(-1)?.id || local.at(-1).label, db.latestId);
+});
+
+test('一键同步只追加连续新期', () => {
   assert.deepEqual(planSync(local, remote), []);
   assert.deepEqual(planSync(local, [fresh, ...remote]).map(d => d.id), [fresh.id]);
 
@@ -615,12 +627,21 @@ test('一键同步三态可区分：进行中 / 无新数据 / 失败，且都�
     assert.equal(doc.getElementById('syncNow').getAttribute('aria-busy'), 'false');
 
     // 2) 无新数据：明确写「不是失败」，而不是假装成功
-    globalThis.fetch = async () => ({ ok: true, json: async () => ({ draws: remote }) });
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ draws: remote }), text: async () => JSON.stringify([fresh]) });
     doc.getElementById('syncNow').click();
     await new Promise(r => setTimeout(r, 40));
     assert.equal(status.dataset.state, 'warn');
     assert.match(status.textContent, /没有更新的期次/);
     assert.match(status.textContent, /不是失败/);
+
+    // 首个上游可达但落后时，继续查备用源而不是报无新期。
+    const next = normalizeDrawRecord({ ...fresh, periodNum: 328, date: '2026-11-24' });
+    globalThis.fetch = async url => ({ ok: true, json: async () => ({ draws: remote }),
+      text: async () => JSON.stringify(url.includes('allorigins') ? [next, fresh] : [fresh]) });
+    doc.getElementById('syncNow').click();
+    await new Promise(r => setTimeout(r, 80));
+    assert.equal(status.dataset.state, 'ok');
+    assert.match(status.textContent, /已从上游开奖源同步 1 期/);
 
     // 3) 失败：红色状态 + 人话解释，不能静默
     globalThis.fetch = async () => { throw new Error('offline'); };
@@ -628,8 +649,8 @@ test('一键同步三态可区分：进行中 / 无新数据 / 失败，且都�
     await new Promise(r => setTimeout(r, 40));
     assert.equal(status.dataset.state, 'error');
     assert.match(status.textContent, /同步失败/);
-    // 失败不能写坏数据：本机仍只有前面那一条正常同步
-    assert.equal(JSON.parse(dom.window.localStorage.getItem('mark6_tool2_heat_v2')).labels.length, 1);
+    // 失败不能写坏数据：本机仍只有前面两条正常同步
+    assert.equal(JSON.parse(dom.window.localStorage.getItem('mark6_tool2_heat_v2')).labels.length, 2);
   } finally {
     dom.window.close();
     for (const k of keys) {
@@ -735,4 +756,37 @@ test('自动同步在前台启动并限频，离线或隐藏时不请求，清�
   stop();
   win.dispatchEvent(new Event('online'));
   assert.equal(calls, 1);
+});
+
+test('北京时间 21:34 切换目标期，未公布则重试，入库后跨午夜不再追新', async () => {
+  const { startAutoSync } = await import('../src/note-sync.js');
+  const doc = new EventTarget(), win = new EventTarget();
+  let tick, calls = 0, latest = '2026-12-30', stamp = Date.parse('2026-12-31T13:33:59Z');
+  Object.assign(win, { navigator: {}, setTimeout: () => 1, setInterval: fn => { tick = fn; return 2; },
+    clearTimeout() {}, clearInterval() {} });
+  const stop = startAutoSync({ doc, win, latestDate: () => latest, now: () => stamp, run: () => { calls++; } });
+  await tick(); assert.equal(calls, 0);
+  stamp += 1000; await tick(); assert.equal(calls, 1);
+  stamp += 30000; await tick(); assert.equal(calls, 2);
+  latest = '2026-12-31'; stamp += 30000; await tick(); assert.equal(calls, 2);
+  stamp = Date.parse('2026-12-31T16:15:00Z'); await tick(); assert.equal(calls, 2);
+  stop();
+});
+
+
+test('打开新页面，无需网络同步即可看到仓库最新一期', async () => {
+  const db = JSON.parse(fs.readFileSync('data/draws.json'));
+  const dom = await loadPage({ beforeParse(win) {
+    win.__sevenPickerModule = picker;
+    win.localStorage.setItem('mark6_tool2_heat_v2', JSON.stringify({
+      draws: [], labels: [], locked: { label: db.latestId, picks: [db.draws[0].special] }, locks: []
+    }));
+  } });
+  try {
+    const saved = JSON.parse(dom.window.localStorage.getItem('mark6_tool2_heat_v2'));
+    assert.equal(saved.locked, null);
+    assert.equal(saved.locks.at(-1).hitPicks, true);
+    assert.equal(dom.window.document.getElementById('noticeLatest').textContent, db.latestId);
+    assert.equal(dom.window.noteSync.latestDate(), db.latestDate);
+  } finally { dom.window.close(); }
 });

@@ -33,7 +33,7 @@ function unionExpectedFor(plan) {
 }
 
 test('三策略输出三组各 7 码，并集与提纯逻辑已移除', async () => {
-  const usable = [...api.BASE_RECORDS].filter(r => r.usable);
+  const usable = [...api.BASE_RECORDS].filter(r => r.usable && r.label <= '2026-326');
   assert.equal(usable.length, 1786);
   const plan = await api.runTool2At(usable, usable.length, 2026, 321, '2026-11-17');
   const hot = [...plan.groups.hot], cold = [...plan.groups.cold], cycle = [...plan.groups.cycle];
@@ -54,7 +54,7 @@ test('三策略输出三组各 7 码，并集与提纯逻辑已移除', async ()
 });
 
 test('综合评分：49 码全部参与排序，权重与组内加成可复现', async () => {
-  const usable = [...api.BASE_RECORDS].filter(r => r.usable);
+  const usable = [...api.BASE_RECORDS].filter(r => r.usable && r.label <= '2026-326');
   const plan = await api.runTool2At(usable, usable.length, 2026, 321, '2026-11-17');
   const rows = api.scoreAllNumbers(plan.scores, plan.groups);
   assert.equal(rows.length, 49);

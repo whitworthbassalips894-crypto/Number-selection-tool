@@ -40,8 +40,8 @@ export const picker = sevenPicker;
  * 构造页面 JSDOM 并把求解器接到已就绪状态。
  * @param {object} [options] 透传给 JSDOM 的额外选项
  */
-export async function createPage(options = {}) {
-  const dom = new JSDOM(html, {
+export async function createPage(options = {}, pageHtml = html) {
+  const dom = new JSDOM(pageHtml, {
     url: 'https://example.com/',
     runScripts: 'dangerously',
     pretendToBeVisual: true,

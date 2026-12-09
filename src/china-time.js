@@ -19,3 +19,9 @@ export function chinaClock(now = new Date()) {
   const { hour, minute } = parts(clockFormatter, now);
   return `${hour}:${minute}`;
 }
+
+// 21:34 是开始检查的时刻，不代表上游已经公布。此前应补齐前一晚，含跨年。
+export const DRAW_CHECK_TIME = '21:34';
+export function dueDrawDate(now = new Date()) {
+  return chinaClock(now) >= DRAW_CHECK_TIME ? chinaDate(now) : chinaDate(new Date(now.getTime() - 86400000));
+}

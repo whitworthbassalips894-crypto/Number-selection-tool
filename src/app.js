@@ -1090,7 +1090,7 @@ async function runSync({ write = false, fix = false, silent = false } = {}) {
       } else if (silent) {
         const latest = state.allDraws[0];
         status.textContent = `底库最新 ${latest?.id || '—'}${latest?.date ? `（${latest.date}）` : ''}`
-          + ` · 今天 ${lagNow.expectedId} ${lagNow.lagPeriods === 0 ? '已入库' : '未开奖（通常 21:40 后公布）'}`;
+          + ` · 今天 ${lagNow.expectedId} ${lagNow.lagPeriods === 0 ? '已入库' : '未开奖（北京时间 21:34 起检查）'}`;
       } else {
         status.innerHTML = `没有可追加的期次。${escapeHtml(lagNow.message)}`
           + ` <a href="${ACTIONS_URL}" target="_blank" rel="noopener">去 Actions 手动同步底库 →</a>`;
