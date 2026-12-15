@@ -168,10 +168,10 @@ test('推荐、开奖、热度、锁定与输入号码按波色显示，回放/�
 
     // 简表不再展示「提纯主推」列，命中概览改为按当前码数统计
     const homeHead = [...doc.querySelectorAll('#recentHistorySection thead th')].map(th => th.textContent.trim());
-    assert.equal(homeHead.length, 10, '当前档位 + 六组命中 + 明细共 10 列');
+    assert.equal(homeHead.length, 7, '当前档位 + 三组命中 + 明细共 7 列');
     assert.ok(!homeHead.includes('提纯主推'), '首页简表不应再有提纯主推列');
-    assert.deepEqual(homeHead.slice(3, 9), ['#1 热态', '#2 遗漏', '#3 周期', '#4 传导', '#5 蓄力', '#6 肖热'], '六组命中列应齐全');
-    assert.equal(recentRows[0].querySelectorAll(':scope > td').length, 10, '首页简表每行应有 10 列');
+    assert.deepEqual(homeHead.slice(3, 6), ['#1 热态', '#2 遗漏', '#3 周期'], '三组命中列应齐全');
+    assert.equal(recentRows[0].querySelectorAll(':scope > td').length, 7, '首页简表每行应有 7 列');
     assert.match(doc.getElementById('recentSummary').textContent, /最近 30 期 · 10码中 \d+ 期/);
 
     // 展开明细的 colspan 必须与表头列数一致，否则整行错位
@@ -227,29 +227,27 @@ test('推荐、开奖、热度、锁定与输入号码按波色显示，回放/�
   }
 });
 
-test("5/7/10/12 码按六组综合分截取、16 码为工具2三组并集、18 码为双引擎并集，按钮大字为码数、复制带期号", async () => {
+test("5/7/10/12 码按三组综合分截取、18 码为并集全取（两边加起来去重），按钮大字为码数、复制带期号", async () => {
   const dom = await createPage();
   try {
     await waitForRecommendation(dom);
     const doc = dom.window.document;
     const tabs = [...doc.querySelectorAll('#tierTabs .tier-btn')];
-    assert.deepEqual(tabs.map(t => t.getAttribute('data-tier')), ['5', '7', '10', '12', '16', '18']);
-    // 大字统一为码数（16/18 变长档显示当期实际码数），小字统一为规则来源
+    assert.deepEqual(tabs.map(t => t.getAttribute('data-tier')), ['5', '7', '10', '12', '18']);
+    // 大字统一为码数（并集变长档显示当期实际码数），小字统一为规则来源
     assert.deepEqual(tabs.slice(0, 4).map(t => t.textContent.match(/^\d+码/)[0]), ['5码', '7码', '10码', '12码']);
-    assert.match(tabs[4].textContent, /^\d+码工具2三组并集$/);
-    assert.match(tabs[5].textContent, /^\d+码双引擎并集$/);
-    // 两组分组标签：左边按分数精选、右边按引擎全取
+    assert.match(tabs[4].textContent, /^\d+码并集全取$/);
+    // 两组分组标签：左边按分数精选、右边按组全取
     assert.deepEqual([...doc.querySelectorAll('#tierTabs .tier-glabel')].map(x => x.textContent), ['按分精选', '按组全取']);
 
-    // [2026-12-15] 六组统一综合分（工具2 60% + 盲区 40%）：前四档 = 六组综合分前 N；
-    // 第五档「工具2三组并集」= 综合前 12 ∪ 工具2 三组 去重；第六档「双引擎并集」再并上盲区三组
+    // [2026-12-15] 三组综合分（热态 40% / 遗漏 34% / 周期 26%）：前四档 = 综合分前 N；
+    // 并集全取 = 综合前 12 ∪ 三组 去重（两边加起来去重），码数随当期浮动
     const expect = {
-      5: '14，17，26，34，38',
-      7: '05，14，17，26，34，36，38',
-      10: '03，05，14，17，26，34，36，38，43，46',
-      12: '03，05，14，15，17，26，34，36，38，43，46，47',
-      16: '01，02，03，04，05，06，14，15，17，19，21，22，23，26，29，34，36，37，38，39，43，46，47',
-      18: '01，02，03，04，05，06，07，08，09，13，14，15，16，17，19，21，22，23，25，26，27，29，31，34，36，37，38，39，40，42，43，45，46，47，48'
+      5: '03，05，26，38，46',
+      7: '02，03，05，26，38，43，46',
+      10: '02，03，05，19，21，26，38，43，46，47',
+      12: '02，03，05，15，19，21，23，26，38，43，46，47',
+      18: '01，02，03，04，05，06，15，19，21，22，23，26，29，37，38，39，43，46，47'
     };
     for (const size of [5, 7, 10, 12]) {
       doc.querySelector(`#tierTabs .tier-btn[data-tier="${size}"]`).click();
@@ -263,49 +261,33 @@ test("5/7/10/12 码按六组综合分截取、16 码为工具2三组并集、18 
       assert.match(text, /^(?:\d{2})(?:，\d{2})*$/, '必须为两位数字 + 中文逗号');
       assert.ok(!text.includes(','), '不应包含英文逗号');
       assert.equal(doc.querySelectorAll('#optHero .pick-chip .pick-tag').length, size, '每个号码都应有标签');
-      assert.match(doc.querySelector('#optHero .pick-tag').textContent, /·#\d+$/, '标签应附六组综合名次（来源·#名次）');
-      assert.match(doc.querySelector('#optHero .pick-chip').title, /六组综合第 \d+ 名/, '悬停应给出综合名次');
+      assert.match(doc.querySelector('#optHero .pick-tag').textContent, /·#\d+$/, '标签应附综合名次（来源·#名次）');
+      assert.match(doc.querySelector('#optHero .pick-chip').title, /综合第 \d+ 名/, '悬停应给出综合名次');
     }
 
-    // 第五档 = 工具2三组并集（前12 ∪ 工具2三组）：中间投入档，大字为当期实际码数
-    doc.querySelector('#tierTabs .tier-btn[data-tier="16"]').click();
-    const t2uChips = doc.querySelectorAll('#optHero .pick-chip').length;
-    assert.ok(t2uChips >= 12 && t2uChips <= 26, `工具2三组并集码数异常：${t2uChips}`);
-    assert.match(doc.getElementById('copyMainBtn').getAttribute('data-copy'), /^2026-327｜\d+码｜/, '工具2三组并集复制文本应以「期号｜N码｜」开头');
-    const t2uText = copyNumsText(doc.getElementById('copyMainBtn'));
-    assert.equal(t2uText, expect[16], '工具2三组并集复制文本错误');
-    const t2uNums = t2uText.split('，').map(Number);
-    assert.deepEqual(t2uNums, [...t2uNums].sort((a, b) => a - b), '工具2三组并集应升序');
-    assert.equal(new Set(t2uNums).size, t2uNums.length, '工具2三组并集不应重复');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="16"]').textContent, new RegExp(`${t2uChips}码工具2三组并集`), '按钮大字应为当期实际码数');
-    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前工具2三组并集（${t2uChips}码）`));
-    assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`工具2三组并集共 ${t2uChips} 码`));
-    // 入选路径：本档号码由哪条规则带进来
-    assert.match(doc.querySelector('.pick-path').textContent, /入选路径/);
-    assert.match(doc.querySelector('.pick-path').textContent, /综合前12 \d+ 个 · 工具2三组 \d+ 个/);
-
-    // 第六档 = 双引擎并集（两边加起来去重）：包含 12 码档与六组的全部号码
+    // 并集全取（两边加起来去重）：包含 12 码档与三组的全部号码，码数随当期浮动
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
     const unionChips = doc.querySelectorAll('#optHero .pick-chip').length;
-    assert.ok(unionChips >= 24 && unionChips <= 44, `并集码数异常：${unionChips}`);
+    assert.ok(unionChips >= 13 && unionChips <= 30, `并集码数异常：${unionChips}`);
     const unionText = copyNumsText(doc.getElementById('copyMainBtn'));
     assert.equal(unionText, expect[18]);
     const unionNums = unionText.split('，').map(Number);
     assert.equal(unionNums.length, unionChips, '复制文本应与并集号码一致');
     assert.deepEqual(unionNums, [...unionNums].sort((a, b) => a - b), '并集号码应升序');
     assert.equal(new Set(unionNums).size, unionNums.length, '并集号码不应重复');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, new RegExp(`${unionChips}码双引擎并集`), '并集按钮大字应为当期实际码数');
+    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, new RegExp(`${unionChips}码并集全取`), '并集按钮大字应为当期实际码数');
     assert.ok(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.startsWith(`${unionChips}码`), '并集档位不写死码数');
-    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前双引擎并集（${unionChips}码）`));
-    assert.match(doc.getElementById('recentSummary').textContent, /双引擎并集中 \d+ 期/);
-    assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`双引擎并集共 ${unionChips} 码`));
-    assert.match(doc.querySelector('.pick-path').textContent, /盲区三组 \d+ 个（来源有重叠/);
-    // 号码越多，18 码档位应包含 5 码档位的全部号码
+    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前并集（${unionChips}码）`));
+    assert.match(doc.getElementById('recentSummary').textContent, /并集全取中 \d+ 期/);
+    assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`并集全取共 ${unionChips} 码`));
+    // 入选路径：综合前12 与三组分别带进来多少（来源有重叠）
+    assert.match(doc.querySelector('.pick-path').textContent, /入选路径综合前12 \d+ 个 · 三组 \d+ 个（来源有重叠，去重后 \d+ 码）/);
+    // 号码越多，并集档应包含 5 码档位的全部号码
     const unionShown = [...doc.querySelectorAll('#optHero .pick-chip .ball')].map(x => Number(x.textContent));
     assert.deepEqual(unionShown, unionNums);
     doc.querySelector('#tierTabs .tier-btn[data-tier="5"]').click();
     const five = copyNumsText(doc.getElementById('copyMainBtn')).split('，').map(Number);
-    for (const n of five) assert.ok(unionNums.includes(n), `${n} 应同时出现在双引擎并集里`);
+    for (const n of five) assert.ok(unionNums.includes(n), `${n} 应同时出现在并集全取里`);
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
 
     // 档位切换后锁定跟随当前档位
@@ -328,7 +310,7 @@ test('温度计随机基线、选号依据已移除、本档构成与同步时�
     const baseline = doc.getElementById('thermoBaseline');
     assert.ok(baseline, '应有随机基线提示');
     // 基线文案随档位动态生成：必须给出「当前档位覆盖率」与「95% 正常区间」
-    assert.match(baseline.textContent, /本表六组各 7 码：单组随机基线 14\.3%/);
+    assert.match(baseline.textContent, /本表三组各 7 码：单组随机基线 14\.3%/);
     assert.match(baseline.textContent, /当前主推档位「10码」覆盖 10\/49/);
     assert.match(baseline.textContent, /都算正常波动/);
 
@@ -346,10 +328,10 @@ test('温度计随机基线、选号依据已移除、本档构成与同步时�
     assert.match(doc.querySelector('.pick-mix').textContent, /热态 \d+/);
     assert.match(doc.querySelector('.pick-mix').textContent, /遗漏 \d+/);
     assert.match(doc.querySelector('.pick-mix').textContent, /周期 \d+/);
-    assert.match(doc.querySelector('.pick-mix').textContent, /六组综合分排序截取：工具2 三组 60% \+ 盲区三组 40%/, '固定档构成提示应写六组新权重');
+    assert.match(doc.querySelector('.pick-mix').textContent, /按综合分排序截取：热态 40% \/ 遗漏 34% \/ 周期 26%/, '固定档构成提示应写三组权重');
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
-    assert.ok(doc.querySelector('.pick-mix'), '双引擎并集档同样显示构成');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, /双引擎并集/);
+    assert.ok(doc.querySelector('.pick-mix'), '并集全取档同样显示构成');
+    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, /并集全取/);
 
     // 顶部同步时间
     assert.match(doc.getElementById('syncStamp').textContent, /本地校验于 \d{2}:\d{2}/);
@@ -367,14 +349,14 @@ test('近 30 期温度计、连错期数与选号依据已移除', async () => {
     await waitForRecommendation(dom);
     const doc = dom.window.document;
     const rows = [...doc.querySelectorAll('#thermometerList .thermo-row')];
-    assert.equal(rows.length, 6, '双引擎六组都应有温度计');
+    assert.equal(rows.length, 3, '三组都应有温度计');
     for (const row of rows) {
       assert.ok(row.querySelector('.thermo-track .thermo-fill'), '温度计应有进度条');
       assert.match(row.querySelector('.thermo-rate').textContent, /^\d+\.\d%$/);
     }
     const rates = rows.map(r => r.querySelector('.thermo-rate').textContent);
-    // [2026-11-23] 符号 bug 修正后基准；[2026-12-15] 追加盲区三组（#4~#6）
-    assert.deepEqual(rates, ['23.3%', '20.0%', '23.3%', '13.3%', '10.0%', '13.3%']);
+    // [2026-11-23] 符号 bug 修正后基准（三组口径）
+    assert.deepEqual(rates, ['23.3%', '20.0%', '23.3%']);
 
     assert.match(doc.getElementById('losingStreakBadge').textContent, /当前连错 \d+ 期/);
     assert.ok(doc.getElementById('signalText').textContent.length > 6);
@@ -405,17 +387,17 @@ test('查看全部打开历史弹窗，含年度总表与全部历史分页', as
     const yearlyHead = [...doc.querySelectorAll('#historyModal .yearly-table thead th')].map(th => th.textContent.trim());
     assert.ok(!modalHead.includes('提纯主推'), '弹窗明细表不应再有提纯主推列');
     assert.ok(!yearlyHead.some(t => t.startsWith('提纯')), '年度总表不应再有提纯主推列');
-    assert.equal(modalHead.length, 10, '明细表：期号/开奖/当前档/六组/明细共 10 列');
-    assert.equal(yearlyHead.length, 10, '年度表：年份/期数/当前档/六组/双引擎并集共 10 列');
-    assert.deepEqual(modalHead.slice(3, 9), ['#1 热态', '#2 遗漏', '#3 周期', '#4 传导', '#5 蓄力', '#6 肖热']);
-    assert.equal(yearlyHead.at(-1), '双引擎并集去重');
+    assert.equal(modalHead.length, 7, '明细表：期号/开奖/当前档/三组/明细共 7 列');
+    assert.equal(yearlyHead.length, 7, '年度表：年份/期数/当前档/三组/并集全取共 7 列');
+    assert.deepEqual(modalHead.slice(3, 6), ['#1 热态', '#2 遗漏', '#3 周期']);
+    assert.equal(yearlyHead.at(-1), '并集全取去重');
     const modalFirst = doc.querySelector('#fullHistoryBody tr.main-row');
-    assert.equal(modalFirst.querySelectorAll(':scope > td').length, 10);
+    assert.equal(modalFirst.querySelectorAll(':scope > td').length, 7);
     const yearlyTotal = doc.querySelector('#yearlyBody tr.yr-total');
-    assert.equal(yearlyTotal.querySelectorAll(':scope > td').length, 10);
+    assert.equal(yearlyTotal.querySelectorAll(':scope > td').length, 7);
     doc.querySelector('#fullHistoryBody .exp-btn').click();
     const modalDetail = doc.querySelector('#fullHistoryBody tr.detail-row td');
-    assert.equal(Number(modalDetail.getAttribute('colspan')), 10);
+    assert.equal(Number(modalDetail.getAttribute('colspan')), 7);
     assert.ok(!modalDetail.textContent.includes('提纯'));
     doc.querySelector('#fullHistoryBody .exp-btn').click();
 
@@ -450,14 +432,14 @@ test('查看全部打开历史弹窗，含年度总表与全部历史分页', as
   }
 });
 
-test('六策略号码模块默认折叠，展开后展示 #1~#6 各 7 码并可分组复制', async () => {
+test('三策略号码模块默认折叠，展开后展示 #1~#3 各 7 码并可分组复制', async () => {
   const dom = await createPage();
   try {
     await waitForRecommendation(dom);
     const doc = dom.window.document;
 
     const section = doc.getElementById('strategySection');
-    assert.ok(section, '应有六策略号码模块');
+    assert.ok(section, '应有三策略号码模块');
     const fold = doc.getElementById('strategyFold');
     assert.ok(fold && fold.tagName === 'DETAILS', '模块应为可展开的 details');
     assert.equal(fold.open, false, '默认应为折叠状态');
@@ -467,15 +449,15 @@ test('六策略号码模块默认折叠，展开后展示 #1~#6 各 7 码并可�
     assert.ok(order.indexOf('strategySection') === order.indexOf('mainPickSection') + 1, '应紧跟在主推卡片之后');
     assert.ok(order.indexOf('strategySection') < order.indexOf('heatSection'), '应在热度分布之前');
 
-    // 折叠时也给出六组码数摘要
-    assert.match(doc.getElementById('strategySummaryHint').textContent, /#1 7码 · #2 7码 · #3 7码 · #4 7码 · #5 7码 · #6 7码/);
+    // 折叠时也给出三组码数摘要
+    assert.match(doc.getElementById('strategySummaryHint').textContent, /#1 7码 · #2 7码 · #3 7码/);
 
-    // 主推「双引擎并集」档位号码 = 综合前12 ∪ 六组去重（两边加起来），模块里的分组码应与之一致
+    // 主推「并集全取」档位号码 = 综合前12 ∪ 三组去重（两边加起来），模块里的分组码应与之一致
     const items = [...doc.querySelectorAll('#strategyBody .strategy-item')];
-    assert.equal(items.length, 6, '应展示六组策略号码（工具2 三组 + 盲区三组）');
-    assert.equal(doc.querySelectorAll('#strategyBody .strategy-group-head').length, 2, '应有工具2 / 盲区两个分组标题');
+    assert.equal(items.length, 3, '应展示三组策略号码');
+    assert.equal(doc.querySelectorAll('#strategyBody .strategy-group-head').length, 1, '应有工具2 分组标题');
     const groupNums = [];
-    for (const [index, key] of ['hot', 'cold', 'cycle', 'relay', 'mid', 'drain'].entries()) {
+    for (const [index, key] of ['hot', 'cold', 'cycle'].entries()) {
       const item = items[index];
       assert.equal(item.dataset.strategy, key);
       const balls = [...item.querySelectorAll('.strategy-balls .ball')];
@@ -492,20 +474,20 @@ test('六策略号码模块默认折叠，展开后展示 #1~#6 各 7 码并可�
       groupNums.push(nums);
     }
 
-    const sixUnion = [...new Set(groupNums.flat())].sort((a, b) => a - b);
-    // 并集档 = 12 码档 ∪ 六组去重
+    const groupUnion = [...new Set(groupNums.flat())].sort((a, b) => a - b);
+    // 并集档 = 12 码档 ∪ 三组去重
     doc.querySelector('#tierTabs .tier-btn[data-tier="12"]').click();
     const twelve = copyNumsText(doc.getElementById('copyMainBtn')).split('，').map(Number);
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
     const unionText = copyNumsText(doc.getElementById('copyMainBtn')).split('，').map(Number);
-    const expectUnion = [...new Set([...twelve, ...sixUnion])].sort((a, b) => a - b);
-    assert.deepEqual(unionText, expectUnion, '并集档位应 = 12码档 ∪ 六组去重（两边加起来去重）');
-    for (const n of sixUnion) assert.ok(unionText.includes(n), `${n} 应同时出现在双引擎并集里`);
+    const expectUnion = [...new Set([...twelve, ...groupUnion])].sort((a, b) => a - b);
+    assert.deepEqual(unionText, expectUnion, '并集档位应 = 12码档 ∪ 三组去重（两边加起来去重）');
+    for (const n of groupUnion) assert.ok(unionText.includes(n), `${n} 应同时出现在并集全取里`);
 
-    // 展开后能看到 42 个号码
+    // 展开后能看到 21 个号码
     fold.open = true;
     assert.equal(fold.open, true);
-    assert.equal(doc.querySelectorAll('#strategyFold[open] #strategyBody .strategy-balls .ball').length, 42);
+    assert.equal(doc.querySelectorAll('#strategyFold[open] #strategyBody .strategy-balls .ball').length, 21);
     assert.match(doc.querySelector('#strategyBody .strategy-note:last-child').textContent, new RegExp(`共 ${unionText.length} 个号码`));
   } finally {
     dom.window.close();
@@ -525,13 +507,12 @@ test('档位严格包含：并集档必须包含 5/7/10/12 码档的全部号码
     const seven = picksOf(7);
     const ten = picksOf(10);
     const twelve = picksOf(12);
-    const t2u = picksOf(16);
     const union = picksOf(18);
-    for (const [small, big, name] of [[five, seven, '5⊂7'], [seven, ten, '7⊂10'], [ten, twelve, '10⊂12'], [twelve, t2u, '12⊂工具2三组并集'], [t2u, union, '工具2三组并集⊂双引擎并集']]) {
+    for (const [small, big, name] of [[five, seven, '5⊂7'], [seven, ten, '7⊂10'], [ten, twelve, '10⊂12'], [twelve, union, '12⊂并集全取']]) {
       for (const n of small) assert.ok(big.includes(n), `${name} 被破坏：${n} 不在大档位里`);
     }
     assert.equal(new Set(union).size, union.length, '并集档不应有重复号码');
-    assert.equal(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.trim(), `${union.length}码双引擎并集`);
+    assert.equal(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.trim(), `${union.length}码并集全取`);
   } finally {
     dom.window.close();
   }
@@ -608,7 +589,7 @@ test('术语说明弹窗可打开、可关闭，并解释页面上出现的黑�
     doc.querySelector('#optHero .glossary-btn').click();
     assert.equal(modal.hidden, false);
     assert.equal(doc.body.classList.contains('modal-open'), true);
-    for (const term of ['特码', '双策共振', '综合分', '工具2三组并集档', '双引擎并集档', '#4 传导', '盲区互补', '双引擎并集', '当前连错 N 期', '期望净亏', '底库 / 同步']) {
+    for (const term of ['特码', '#1 热态', '双策共振', '综合分', '并集全取档', '当前连错 N 期', '期望净亏', '底库 / 同步']) {
       assert.ok(modal.textContent.includes(term), `术语说明应包含「${term}」`);
     }
     doc.getElementById('closeGlossaryModal').click();
