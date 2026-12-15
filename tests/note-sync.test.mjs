@@ -227,27 +227,28 @@ test('推荐、开奖、热度、锁定与输入号码按波色显示，回放/�
   }
 });
 
-test("5/7/10/12 码按综合分截取、16 码为工具2全取、18 码为双引擎并集（两边加起来去重），复制文本带期号", async () => {
+test("5/7/10/12 码按六组综合分截取、16 码为工具2三组并集、18 码为双引擎并集，按钮大字为码数、复制带期号", async () => {
   const dom = await createPage();
   try {
     await waitForRecommendation(dom);
     const doc = dom.window.document;
     const tabs = [...doc.querySelectorAll('#tierTabs .tier-btn')];
     assert.deepEqual(tabs.map(t => t.getAttribute('data-tier')), ['5', '7', '10', '12', '16', '18']);
-    // 前四档写死码数，16/18 两个变长档写「工具2全取 / 并集全取」并跟上当期实际码数（不写死）
+    // 大字统一为码数（16/18 变长档显示当期实际码数），小字统一为规则来源
     assert.deepEqual(tabs.slice(0, 4).map(t => t.textContent.match(/^\d+码/)[0]), ['5码', '7码', '10码', '12码']);
-    assert.match(tabs[4].textContent, /^工具2全取\s*\d+码$/);
-    assert.match(tabs[5].textContent, /^并集全取\s*\d+码$/);
+    assert.match(tabs[4].textContent, /^\d+码工具2三组并集$/);
+    assert.match(tabs[5].textContent, /^\d+码双引擎并集$/);
+    // 两组分组标签：左边按分数精选、右边按引擎全取
+    assert.deepEqual([...doc.querySelectorAll('#tierTabs .tier-glabel')].map(x => x.textContent), ['按分精选', '按组全取']);
 
-    // [2026-11-23] 修正大小均衡项符号 bug 后的基准；前四档 = 工具2 综合分前 N（引擎不变，号码不变）
-    // [2026-12-15] 新增第五档「工具2全取」= 综合前 12 ∪ 工具2 三组 去重（合并前的旧并集档）；
-    // 第六档双引擎并集 = 综合前 12 ∪ 工具2 三组 ∪ 盲区三组 去重（两边加起来）
+    // [2026-12-15] 六组统一综合分（工具2 60% + 盲区 40%）：前四档 = 六组综合分前 N；
+    // 第五档「工具2三组并集」= 综合前 12 ∪ 工具2 三组 去重；第六档「双引擎并集」再并上盲区三组
     const expect = {
-      5: '03，05，26，38，46',
-      7: '02，03，05，26，38，43，46',
-      10: '02，03，05，19，21，26，38，43，46，47',
-      12: '02，03，05，15，19，21，23，26，38，43，46，47',
-      16: '01，02，03，04，05，06，15，19，21，22，23，26，29，37，38，39，43，46，47',
+      5: '14，17，26，34，38',
+      7: '05，14，17，26，34，36，38',
+      10: '03，05，14，17，26，34，36，38，43，46',
+      12: '03，05，14，15，17，26，34，36，38，43，46，47',
+      16: '01，02，03，04，05，06，14，15，17，19，21，22，23，26，29，34，36，37，38，39，43，46，47',
       18: '01，02，03，04，05，06，07，08，09，13，14，15，16，17，19，21，22，23，25，26，27，29，31，34，36，37，38，39，40，42，43，45，46，47，48'
     };
     for (const size of [5, 7, 10, 12]) {
@@ -262,21 +263,26 @@ test("5/7/10/12 码按综合分截取、16 码为工具2全取、18 码为双引
       assert.match(text, /^(?:\d{2})(?:，\d{2})*$/, '必须为两位数字 + 中文逗号');
       assert.ok(!text.includes(','), '不应包含英文逗号');
       assert.equal(doc.querySelectorAll('#optHero .pick-chip .pick-tag').length, size, '每个号码都应有标签');
+      assert.match(doc.querySelector('#optHero .pick-tag').textContent, /·#\d+$/, '标签应附六组综合名次（来源·#名次）');
+      assert.match(doc.querySelector('#optHero .pick-chip').title, /六组综合第 \d+ 名/, '悬停应给出综合名次');
     }
 
-    // 第五档 = 工具2全取（前12 ∪ 工具2三组）：15~21 码的中间档，文案带当期实际码数
+    // 第五档 = 工具2三组并集（前12 ∪ 工具2三组）：中间投入档，大字为当期实际码数
     doc.querySelector('#tierTabs .tier-btn[data-tier="16"]').click();
     const t2uChips = doc.querySelectorAll('#optHero .pick-chip').length;
-    assert.ok(t2uChips >= 12 && t2uChips <= 24, `工具2全取码数异常：${t2uChips}`);
-    assert.match(doc.getElementById('copyMainBtn').getAttribute('data-copy'), /^2026-327｜\d+码｜/, '工具2全取复制文本应以「期号｜N码｜」开头');
+    assert.ok(t2uChips >= 12 && t2uChips <= 26, `工具2三组并集码数异常：${t2uChips}`);
+    assert.match(doc.getElementById('copyMainBtn').getAttribute('data-copy'), /^2026-327｜\d+码｜/, '工具2三组并集复制文本应以「期号｜N码｜」开头');
     const t2uText = copyNumsText(doc.getElementById('copyMainBtn'));
-    assert.equal(t2uText, expect[16], '工具2全取复制文本错误');
+    assert.equal(t2uText, expect[16], '工具2三组并集复制文本错误');
     const t2uNums = t2uText.split('，').map(Number);
-    assert.deepEqual(t2uNums, [...t2uNums].sort((a, b) => a - b), '工具2全取应升序');
-    assert.equal(new Set(t2uNums).size, t2uNums.length, '工具2全取不应重复');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="16"]').textContent, new RegExp(`工具2全取\\s*${t2uChips}码`), '工具2全取按钮应显示当期实际码数');
-    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前工具2全取（${t2uChips}码）`));
-    assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`工具2全取共 ${t2uChips} 码`));
+    assert.deepEqual(t2uNums, [...t2uNums].sort((a, b) => a - b), '工具2三组并集应升序');
+    assert.equal(new Set(t2uNums).size, t2uNums.length, '工具2三组并集不应重复');
+    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="16"]').textContent, new RegExp(`${t2uChips}码工具2三组并集`), '按钮大字应为当期实际码数');
+    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前工具2三组并集（${t2uChips}码）`));
+    assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`工具2三组并集共 ${t2uChips} 码`));
+    // 入选路径：本档号码由哪条规则带进来
+    assert.match(doc.querySelector('.pick-path').textContent, /入选路径/);
+    assert.match(doc.querySelector('.pick-path').textContent, /综合前12 \d+ 个 · 工具2三组 \d+ 个/);
 
     // 第六档 = 双引擎并集（两边加起来去重）：包含 12 码档与六组的全部号码
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
@@ -288,11 +294,12 @@ test("5/7/10/12 码按综合分截取、16 码为工具2全取、18 码为双引
     assert.equal(unionNums.length, unionChips, '复制文本应与并集号码一致');
     assert.deepEqual(unionNums, [...unionNums].sort((a, b) => a - b), '并集号码应升序');
     assert.equal(new Set(unionNums).size, unionNums.length, '并集号码不应重复');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, new RegExp(`并集全取\\s*${unionChips}码`), '并集按钮应显示当期实际码数');
-    assert.ok(!doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.startsWith('18码'), '并集档位不应写死 18 码');
-    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前并集（${unionChips}码）`));
-    assert.match(doc.getElementById('recentSummary').textContent, /并集全取中 \d+ 期/);
+    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, new RegExp(`${unionChips}码双引擎并集`), '并集按钮大字应为当期实际码数');
+    assert.ok(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.startsWith(`${unionChips}码`), '并集档位不写死码数');
+    assert.match(doc.getElementById('recentTierColHead').textContent, new RegExp(`当前双引擎并集（${unionChips}码）`));
+    assert.match(doc.getElementById('recentSummary').textContent, /双引擎并集中 \d+ 期/);
     assert.match(doc.querySelector('#optHero .copy-preview').textContent, new RegExp(`双引擎并集共 ${unionChips} 码`));
+    assert.match(doc.querySelector('.pick-path').textContent, /盲区三组 \d+ 个（来源有重叠/);
     // 号码越多，18 码档位应包含 5 码档位的全部号码
     const unionShown = [...doc.querySelectorAll('#optHero .pick-chip .ball')].map(x => Number(x.textContent));
     assert.deepEqual(unionShown, unionNums);
@@ -339,9 +346,10 @@ test('温度计随机基线、选号依据已移除、本档构成与同步时�
     assert.match(doc.querySelector('.pick-mix').textContent, /热态 \d+/);
     assert.match(doc.querySelector('.pick-mix').textContent, /遗漏 \d+/);
     assert.match(doc.querySelector('.pick-mix').textContent, /周期 \d+/);
+    assert.match(doc.querySelector('.pick-mix').textContent, /六组综合分排序截取：工具2 三组 60% \+ 盲区三组 40%/, '固定档构成提示应写六组新权重');
     doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').click();
-    assert.ok(doc.querySelector('.pick-mix'), '18 码并集档位同样显示构成');
-    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, /并集全取/);
+    assert.ok(doc.querySelector('.pick-mix'), '双引擎并集档同样显示构成');
+    assert.match(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent, /双引擎并集/);
 
     // 顶部同步时间
     assert.match(doc.getElementById('syncStamp').textContent, /本地校验于 \d{2}:\d{2}/);
@@ -462,7 +470,7 @@ test('六策略号码模块默认折叠，展开后展示 #1~#6 各 7 码并可�
     // 折叠时也给出六组码数摘要
     assert.match(doc.getElementById('strategySummaryHint').textContent, /#1 7码 · #2 7码 · #3 7码 · #4 7码 · #5 7码 · #6 7码/);
 
-    // 主推「并集全取」档位号码 = 综合前12 ∪ 六组去重（两边加起来），模块里的分组码应与之一致
+    // 主推「双引擎并集」档位号码 = 综合前12 ∪ 六组去重（两边加起来），模块里的分组码应与之一致
     const items = [...doc.querySelectorAll('#strategyBody .strategy-item')];
     assert.equal(items.length, 6, '应展示六组策略号码（工具2 三组 + 盲区三组）');
     assert.equal(doc.querySelectorAll('#strategyBody .strategy-group-head').length, 2, '应有工具2 / 盲区两个分组标题');
@@ -519,11 +527,11 @@ test('档位严格包含：并集档必须包含 5/7/10/12 码档的全部号码
     const twelve = picksOf(12);
     const t2u = picksOf(16);
     const union = picksOf(18);
-    for (const [small, big, name] of [[five, seven, '5⊂7'], [seven, ten, '7⊂10'], [ten, twelve, '10⊂12'], [twelve, t2u, '12⊂工具2全取'], [t2u, union, '工具2全取⊂并集']]) {
+    for (const [small, big, name] of [[five, seven, '5⊂7'], [seven, ten, '7⊂10'], [ten, twelve, '10⊂12'], [twelve, t2u, '12⊂工具2三组并集'], [t2u, union, '工具2三组并集⊂双引擎并集']]) {
       for (const n of small) assert.ok(big.includes(n), `${name} 被破坏：${n} 不在大档位里`);
     }
     assert.equal(new Set(union).size, union.length, '并集档不应有重复号码');
-    assert.equal(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.trim(), `并集全取 ${union.length}码`);
+    assert.equal(doc.querySelector('#tierTabs .tier-btn[data-tier="18"]').textContent.trim(), `${union.length}码双引擎并集`);
   } finally {
     dom.window.close();
   }
@@ -600,7 +608,7 @@ test('术语说明弹窗可打开、可关闭，并解释页面上出现的黑�
     doc.querySelector('#optHero .glossary-btn').click();
     assert.equal(modal.hidden, false);
     assert.equal(doc.body.classList.contains('modal-open'), true);
-    for (const term of ['特码', '双策共振', '综合分', '并集全取', '#4 传导', '盲区互补', '双引擎并集', '当前连错 N 期', '期望净亏', '底库 / 同步']) {
+    for (const term of ['特码', '双策共振', '综合分', '工具2三组并集档', '双引擎并集档', '#4 传导', '盲区互补', '双引擎并集', '当前连错 N 期', '期望净亏', '底库 / 同步']) {
       assert.ok(modal.textContent.includes(term), `术语说明应包含「${term}」`);
     }
     doc.getElementById('closeGlossaryModal').click();

@@ -18,7 +18,7 @@ if (scriptStart < '<script>\n'.length || scriptEnd < 0) throw new Error('无法�
 const script = html.slice(scriptStart, scriptEnd) + `
 globalThis.__dual = {
   BASE_RECORDS, WAVE_MAP, zoneOf,
-  runTool2At, computeBlindPlan, selectPoolSeven, scoreStrategyPicks,
+  runTool2At, computeBlindPlan, selectPoolSeven,
   rankCandidatesFromPlan, unionTierNumbers, tool2UnionTierNumbers, picksOfRow,
   UNION_TIER, T2U_TIER, UNION_BASE, TIER_SIZES, THERMO_DEFS, STRATEGY_GROUP_KEYS
 };`;
@@ -71,7 +71,7 @@ test('双引擎并集 = 综合前12 ∪ 工具2 三组 ∪ 盲区三组 去重�
   const idxs = [usable.length - 1, usable.length - 30, Math.floor(usable.length / 2)];
   for (const i of idxs) {
     const { d, plan, blind } = await plansAt(i);
-    const ranked = api.rankCandidatesFromPlan(plan);
+    const ranked = api.rankCandidatesFromPlan(plan, blind);
     const row = { ranked, union: [...plan.union], blindUnion: [...blind.union] };
     const merged = api.unionTierNumbers(row);
 
@@ -79,14 +79,14 @@ test('双引擎并集 = 综合前12 ∪ 工具2 三组 ∪ 盲区三组 去重�
     assert.deepEqual([...merged], expect, `${d.label} 并集档口径不一致`);
     assert.equal(new Set(merged).size, merged.length, `${d.label} 并集不应有重复`);
 
-    // 档位严格包含：12 码档 ⊆ 工具2全取 ⊆ 并集档
+    // 档位严格包含：12 码档 ⊆ 工具2三组并集 ⊆ 双引擎并集
     const twelve = api.picksOfRow(row, 12);
     for (const n of twelve) assert.ok(merged.includes(n), `${d.label}：12 码档的 ${n} 不在并集里`);
     const t2u = api.picksOfRow(row, api.T2U_TIER);
     const t2uExpect = sortedUnique([...ranked.slice(0, api.UNION_BASE), ...plan.union]);
-    assert.deepEqual([...t2u], t2uExpect, `${d.label} 工具2全取口径不一致（前12 ∪ 工具2三组）`);
-    for (const n of twelve) assert.ok(t2u.includes(n), `${d.label}：12 码档的 ${n} 不在工具2全取里`);
-    for (const n of t2u) assert.ok(merged.includes(n), `${d.label}：工具2全取的 ${n} 不在并集里`);
+    assert.deepEqual([...t2u], t2uExpect, `${d.label} 工具2三组并集口径不一致（前12 ∪ 工具2三组）`);
+    for (const n of twelve) assert.ok(t2u.includes(n), `${d.label}：12 码档的 ${n} 不在工具2三组并集里`);
+    for (const n of t2u) assert.ok(merged.includes(n), `${d.label}：工具2三组并集的 ${n} 不在双引擎并集里`);
 
     // 「两边加起来」的主体互不重叠：工具2 三组 + 盲区三组 = 直接相加
     const both = sortedUnique([...plan.union, ...blind.union]);
