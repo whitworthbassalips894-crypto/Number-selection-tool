@@ -111,12 +111,16 @@ async function replay() {
   const from = Math.max(300, usable.length - (WINDOW === Infinity ? usable.length : WINDOW));
   const tiers = { 5: [], 7: [], 10: [], 12: [], t2u: [], union: [], hot: [], cold: [], cycle: [], relay: [], mid: [], drain: [] };
   let conc = 0, tie = 0, pairs = 0, unionExpected = 0, unionSum = 0, t2uExpected = 0, t2uSum = 0;
+  // P2 稳定性：相邻两期档位的 Jaccard 重合率（只统计有两期可比的档位）
+  let prevSets = null;
+  const jaccSum = { 5: 0, 10: 0, t2u: 0, union: 0 };
+  const jaccN = { 5: 0, 10: 0, t2u: 0, union: 0 };
 
   for (let i = from; i < usable.length; i++) {
     const d = usable[i];
     const plan = await engine.runTool2At(usable, i, d.year, d.periodNum, d.date);
     const blind = await engine.computeBlindPlan(usable, i, d.year, d.periodNum, d.date, plan);
-    const rows = engine.scoreAllNumbers(plan.scores, plan.groups);
+    const rows = engine.scoreAllNumbers(plan.scores, plan.groups, blind);
     const sp = Number(d.special);
 
     tiers.hot.push(plan.groups.hot.includes(sp));
@@ -125,7 +129,7 @@ async function replay() {
     tiers.relay.push(blind.groups.relay.includes(sp));
     tiers.mid.push(blind.groups.mid.includes(sp));
     tiers.drain.push(blind.groups.drain.includes(sp));
-    // 工具2全取 = 综合前12 ∪ 工具2三组；并集档再并上盲区三组（两边加起来去重）
+    // 工具2三组并集 = 综合前12 ∪ 工具2三组；双引擎并集再并上盲区三组（两边加起来去重）
     const t2u = [...new Set([...rows.slice(0, 12).map((r) => r.n), ...plan.union])];
     const merged = engine.unionTierNumbers({ ranked: rows.map((r) => r.n), union: [...plan.union], blindUnion: [...blind.union] });
     tiers.t2u.push(t2u.includes(sp));
@@ -138,6 +142,22 @@ async function replay() {
       tiers[size].push(rows.slice(0, size).some((r) => r.n === sp));
     }
 
+    const curSets = {
+      5: new Set(rows.slice(0, 5).map((r) => r.n)),
+      10: new Set(rows.slice(0, 10).map((r) => r.n)),
+      t2u: new Set(t2u),
+      union: new Set(merged)
+    };
+    if (prevSets) {
+      for (const k of Object.keys(curSets)) {
+        let inter = 0;
+        for (const x of curSets[k]) if (prevSets[k].has(x)) inter++;
+        jaccSum[k] += inter / (curSets[k].size + prevSets[k].size - inter);
+        jaccN[k]++;
+      }
+    }
+    prevSets = curSets;
+
     const score = new Map(rows.map((r) => [r.n, r.score]));
     const sSelf = score.get(sp);
     for (let n = 1; n <= 49; n++) {
@@ -147,7 +167,8 @@ async function replay() {
       else if (sSelf === score.get(n)) tie++;
     }
   }
-  return { tiers, auc: (conc + tie / 2) / pairs, periods: tiers[5].length, unionExpected, unionSum, t2uExpected, t2uSum };
+  const jaccard = Object.fromEntries(Object.keys(jaccSum).map((k) => [k, jaccN[k] ? jaccSum[k] / jaccN[k] : 0]));
+  return { tiers, auc: (conc + tie / 2) / pairs, periods: tiers[5].length, unionExpected, unionSum, t2uExpected, t2uSum, jaccard };
 }
 
 function zTest(hits, n, k) {
@@ -165,7 +186,7 @@ async function tierConsistency() {
     const d = usable[i];
     const plan = await engine.runTool2At(usable, i, d.year, d.periodNum, d.date);
     const blind = await engine.computeBlindPlan(usable, i, d.year, d.periodNum, d.date, plan);
-    const rows = engine.scoreAllNumbers(plan.scores, plan.groups);
+    const rows = engine.scoreAllNumbers(plan.scores, plan.groups, blind);
     const merged = engine.unionTierNumbers({ ranked: rows.map((r) => r.n), union: [...plan.union], blindUnion: [...blind.union] });
     const top12 = rows.slice(0, 12).map((r) => r.n);
     if (!top12.every((n) => merged.includes(n))) broken++;
@@ -207,7 +228,7 @@ console.log('  结论：各桶区间全部覆盖 2.04% → 「遗漏越久越该
 
 const r = await replay();
 console.log(`\n=== 3. 逐期回放命中率（最近 ${r.periods} 期，z 值 > 1.96 才算显著）===`);
-for (const [label, key, k] of [['#1 热态 7码', 'hot', 7], ['#2 遗漏 7码', 'cold', 7], ['#3 周期 7码', 'cycle', 7], ['#4 传导 7码', 'relay', 7], ['#5 蓄力 7码', 'mid', 7], ['#6 肖热 7码', 'drain', 7], ['工具2全取', 't2u', null], ['双引擎并集', 'union', null], ['综合前 5 码', 5, 5], ['综合前 7 码', 7, 7], ['综合前 10 码', 10, 10], ['综合前 12 码', 12, 12]]) {
+for (const [label, key, k] of [['#1 热态 7码', 'hot', 7], ['#2 遗漏 7码', 'cold', 7], ['#3 周期 7码', 'cycle', 7], ['#4 传导 7码', 'relay', 7], ['#5 蓄力 7码', 'mid', 7], ['#6 肖热 7码', 'drain', 7], ['工具2三组并集', 't2u', null], ['双引擎并集', 'union', null], ['综合前 5 码', 5, 5], ['综合前 7 码', 7, 7], ['综合前 10 码', 10, 10], ['综合前 12 码', 12, 12]]) {
   const arr = r.tiers[key];
   const hits = arr.filter(Boolean).length;
   if (key === 'union' || key === 't2u') {
@@ -279,3 +300,10 @@ for (const [name, k] of [['5码', 5], ['7码', 7], ['10码', 10], ['12码', 12],
   const cost = k * stake, back = (k / 49) * odds * stake;
   console.log(`  ${name.padEnd(6)} 每期投入 ¥${cost.toFixed(0)}，期望返奖 ¥${back.toFixed(1)}，期望净亏 ¥${(cost - back).toFixed(2)}（RTP ${((back / cost) * 100).toFixed(2)}%）`);
 }
+
+/* ---------- 8. 相邻期档位重合率（P2 稳定性） ---------- */
+console.log('\n=== 8. 相邻期档位重合率（Jaccard：两期都选中的比例，越低 = 每期换号越勤）===');
+for (const [k, label] of [['5', '5码'], ['10', '10码'], ['t2u', '工具2三组并集'], ['union', '双引擎并集']]) {
+  console.log(`  ${label.padEnd(14)} 平均 Jaccard ${(r.jaccard[k] * 100).toFixed(1)}%`);
+}
+console.log('  → 每期开奖独立、数据滚动刷新，档位换号是预期行为；该指标只用于观察统一排序后的漂移幅度');
