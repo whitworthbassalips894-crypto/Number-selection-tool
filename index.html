@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>特码智能选号助手 · 工具2 + 盲区互补双引擎</title>
-<meta name="app-version" content="v2026.12.15-r34">
-<link rel="manifest" href="./manifest.webmanifest?v=2026.12.15-r34">
+<title>特码智能选号助手 · 工具2 三组</title>
+<meta name="app-version" content="v2026.12.15-r35">
+<link rel="manifest" href="./manifest.webmanifest?v=2026.12.15-r35">
 <style>
 :root{
   --ink:#0f172a;
@@ -234,14 +234,14 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
   margin-bottom:14px;
 }
 .tier-tabs{
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 7px;width:100%;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 7px;width:100%;
 }
 .tier-glabel{
   grid-row:1;align-self:end;text-align:center;font-size:10.5px;font-weight:800;
   color:var(--ink-soft);opacity:.72;letter-spacing:.06em;pointer-events:none;
 }
 .tier-glabel[data-g="score"]{grid-column:1 / span 4}
-.tier-glabel[data-g="full"]{grid-column:5 / span 2}
+.tier-glabel[data-g="full"]{grid-column:5 / span 1}
 .tier-btn{
   border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
   padding:9px 6px;font-size:13.5px;font-weight:800;color:var(--ink-soft);
@@ -283,9 +283,6 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .pick-chip.is-hot .pick-tag{background:#fef2f2;color:#b91c1c}
 .pick-chip.is-cold .pick-tag{background:#eff6ff;color:#1d4ed8}
 .pick-chip.is-cycle .pick-tag{background:#ecfdf5;color:#047857}
-.pick-chip.is-relay .pick-tag{background:#f5f3ff;color:#6d28d9}
-.pick-chip.is-mid .pick-tag{background:#fff7ed;color:#c2410c}
-.pick-chip.is-drain .pick-tag{background:#ecfeff;color:#0e7490}
 
 .copy-preview{
   margin-top:12px;padding:8px 11px;border-radius:8px;
@@ -333,9 +330,6 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .mix-chip.cold{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
 .mix-chip.both{background:#fffbeb;border-color:#fcd34d;color:#b45309}
 .mix-chip.cycle{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
-.mix-chip.relay{background:#f5f3ff;border-color:#ddd6fe;color:#6d28d9}
-.mix-chip.mid{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
-.mix-chip.drain{background:#ecfeff;border-color:#a5f3fc;color:#0e7490}
 .mix-note{font-size:11px;color:var(--muted)}
 .hero-actions{
   display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:12px;
@@ -626,7 +620,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
   .tier-tabs{gap:5px}
   .tier-btn{padding:8px 4px;font-size:12.5px;white-space:nowrap}
   .tier-btn small{font-size:9px}
-  /* 6 个档位在窄屏放不下一行：改成可横滑，谁也不换行变形（420px 起 6 列 grid 会挤到「工具2三组并集」贴边） */
+  /* 5 个档位在窄屏放不下一行：改成可横滑，谁也不换行变形（420px 起 5 列 grid 会挤到「并集全取」贴边） */
   @media(max-width:420px){
     .tier-tabs{
       display:flex;overflow-x:auto;gap:6px;
@@ -679,7 +673,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
         <div class="brand-row">
           <span class="brand-mark">特</span>
           <h1 id="appTitle">特码智能选号助手</h1>
-          <span class="pill ok" title="工具2（热态/遗漏/周期）+ 盲区互补（传导/蓄力/肖热）：两套引擎推荐号码零重叠，「双引擎并集」两边加起来去重">双引擎 · 零重叠互补</span>
+          <span class="pill ok" title="工具2 三组（热态/遗漏/周期）各出 7 码，「并集全取」= 综合前 12 ∪ 三组，两边加起来去重">工具2 · 三组互补</span>
         </div>
         <div class="brand-sub">
           <span id="storageLine"><span id="storageDot" class="status-dot"></span> <span id="storageLabel">底库就绪</span></span>
@@ -784,14 +778,14 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
     <details class="fold-card strategy-fold" id="strategyFold">
       <summary class="wide-summary">
         <span class="left">
-          <b>六策略号码</b>
-          <span class="pill subtle" id="strategySummaryHint">展开查看六组号码</span>
+          <b>三策略号码</b>
+          <span class="pill subtle" id="strategySummaryHint">展开查看三组号码</span>
         </span>
         <span class="arrow">⌄</span>
       </summary>
       <div class="fold-content">
         <div id="strategyBody" class="strategy-list"></div>
-        <div class="strategy-note" id="strategyNote">工具2 与盲区互补各三组、每组独立评分的 7 码；同一号码进入多组时会重复出现，主推档位由六组综合分统一排序截取，「工具2三组并集」取综合前 12 ∪ 工具2 三组，「双引擎并集」再并上盲区三组。</div>
+        <div class="strategy-note" id="strategyNote">工具2 三组各自独立评分的 7 码；同一号码进入多组时会重复出现，主推档位由三组综合分统一排序截取，「并集全取」= 综合前 12 ∪ 三组去重。</div>
       </div>
     </details>
   </section>
@@ -843,9 +837,6 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
             <th>#1 热态</th>
             <th>#2 遗漏</th>
             <th>#3 周期</th>
-            <th>#4 传导</th>
-            <th>#5 蓄力</th>
-            <th>#6 肖热</th>
             <th>明细</th>
           </tr>
         </thead>
@@ -854,7 +845,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
     </div>
   </section>
 
-  <div class="foot-note">工具2（热态/遗漏/周期）+ 盲区互补（传导/蓄力/肖热）双引擎 · 仅供历史数据统计参考，每期开奖独立随机，请理性娱乐。</div>
+  <div class="foot-note">工具2（热态/遗漏/周期）三组 · 仅供历史数据统计参考，每期开奖独立随机，请理性娱乐。</div>
 </div>
 
 <!-- 弹窗 1：完整历史明细（全部 1779+ 期） -->
@@ -875,10 +866,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
               <th>#1 热态<small>7码</small></th>
               <th>#2 遗漏<small>7码</small></th>
               <th>#3 周期<small>7码</small></th>
-              <th>#4 传导<small>7码</small></th>
-              <th>#5 蓄力<small>7码</small></th>
-              <th>#6 肖热<small>7码</small></th>
-              <th>双引擎并集<small>去重</small></th>
+              <th>并集全取<small>去重</small></th>
             </tr>
           </thead>
           <tbody id="yearlyBody"></tbody>
@@ -905,9 +893,6 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
               <th>#1 热态</th>
               <th>#2 遗漏</th>
               <th>#3 周期</th>
-              <th>#4 传导</th>
-              <th>#5 蓄力</th>
-              <th>#6 肖热</th>
               <th>明细</th>
             </tr>
           </thead>
@@ -933,20 +918,14 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
         <dd>每期开出的第 7 个号码（页面里带金圈的那个）。本工具只针对它选号：1 个号 = 1 注，命中概率 1/49。</dd>
         <dt>#1 热态 / #2 遗漏 / #3 周期</dt>
         <dd>工具2 的三套打分规则，各给出 7 个号码。它们只是三种排序方式，不代表预测能力。</dd>
-        <dt>#4 传导 / #5 蓄力 / #6 肖热</dt>
-        <dd>盲区互补引擎的三套规则（来自「特码盲区互补助手」）：只在工具2 三组没覆盖到的号码里各选 7 个，因此与工具2 三组零重叠。同样是三种排序方式，不代表预测能力。</dd>
-        <dt>双引擎并集（零重叠互补）</dt>
-        <dd>工具2 三组与盲区三组推荐的号码互不重叠，两边加起来就是两倍的覆盖面；页面所有「并集」均指两边号码合并去重后的结果。</dd>
         <dt>双策共振（两组以上选中）</dt>
         <dd>某个号同时被 2 组或 3 组选中。听起来更"稳"，但实测命中率与普通号没有差别，只作展示。</dd>
         <dt>综合分</dt>
-        <dd>把六组评分换算成排名百分位后，按 热态 24% / 遗漏 20% / 周期 16% / 传导 14% / 蓄力 13% / 肖热 13% 加权，再给入选的号加成（同引擎两组以上另加共识分），得到 49 个号的统一排序 —— 打分对全 49 码计算，但盲区三组仍只从池内提名。</dd>
+        <dd>把三组评分换算成排名百分位后，按 热态 40% / 遗漏 34% / 周期 26% 加权，再给入选的号加成（两组以上选中另加共识分），得到 49 个号的统一排序 —— 没有任何号码被提前剔除。</dd>
         <dt>5 / 7 / 10 / 12 码档</dt>
-        <dd>取六组综合分排序的前 N 个号码，四个档位严格互相包含（12 码档一定包含 10 码档）。</dd>
-        <dt>工具2三组并集档</dt>
-        <dd>综合分前 12 码 ∪ 工具2 三组（热态/遗漏/周期）去重后的全部号码，即两套引擎合并前的旧「并集」档。码数随当期重叠浮动（近 60 期实测 15~21 码），是 12 码档与双引擎并集之间的中间投入档。</dd>
-        <dt>双引擎并集档</dt>
-        <dd>综合分前 12 码 ∪ 工具2 三组去重 ∪ 盲区三组去重后的全部号码（两边加起来去重），一定包含工具2三组并集档。码数随当期重叠程度浮动（近 60 期实测 29~38 码），因此每期注数与成本也会浮动。</dd>
+        <dd>取综合分排序的前 N 个号码，四个档位严格互相包含（12 码档一定包含 10 码档）。</dd>
+        <dt>并集全取档</dt>
+        <dd>综合分前 12 码 ∪ 三组（热态/遗漏/周期）去重后的全部号码（两边加起来去重），一定包含 12 码档。码数随当期重叠浮动（近 60 期实测 15~21 码），因此每期注数与成本也会浮动。</dd>
         <dt>当前连错 N 期</dt>
         <dd>当前档位连续 N 期没命中特码。纯随机下这非常常见（例如 7 码档连错 5 期的概率约 46%），不是"该回补了"的信号。</dd>
         <dt>期望净亏</dt>
@@ -1302,11 +1281,11 @@ const STORAGE_KEY = 'mark6_tool2_heat_v2';
 const LEGACY_KEY = 'lucky_draws_minimal_v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const COOLDOWN_LOOKBACK = 5;
-const APP_BUILD = '2026.12.15-r34';
+const APP_BUILD = '2026.12.15-r35';
 const WAVE_LABEL = { red: '红波', blue: '蓝波', green: '绿波' };
 const MAX_LOCK_RECORDS = 200;
-// 档位键：5/7/10/12 = 六组综合分前 N；16 = 工具2三组并集（变长哨兵）；18 = 双引擎并集（变长哨兵）
-const TIER_SIZES = [5, 7, 10, 12, 16, 18];
+// 档位键：5/7/10/12 = 三组综合分前 N；18 = 并集全取（变长哨兵，综合前 12 ∪ 三组去重）
+const TIER_SIZES = [5, 7, 10, 12, 18];
 /** 复制号码分隔符：中文全角逗号，例如 05，21，37 */
 const COPY_SEPARATOR = '，';
 
@@ -1583,7 +1562,7 @@ function lockPlanFromModel(plan, label, tier = activeTier) {
     hot: [...plan.groups.hot],
     cold: [...plan.groups.cold],
     cycle: [...plan.groups.cycle],
-    // 快照里的并集按并集档口径存（综合前12 ∪ 工具2三组 ∪ 盲区三组），开奖后据此核对
+    // 快照里的并集按并集档口径存（综合前12 ∪ 三组），开奖后据此核对
     union: unionTierNumbers(plan),
     special: null,
     hitPicks: false,
@@ -1927,136 +1906,8 @@ async function runTool2At(usableAsc, P, year, periodNum, dateStr) {
   };
 }
 
-/* ==================== 盲区互补引擎（#4 传导 / #5 蓄力 / #6 肖热） ====================
-   来源：Lottery-Simulator（特码盲区互补助手）的内核，2026-12-15 整合进本页。
-   三个策略只在「工具2 三组并集之外」的号码池里各提名 7 码，因此与工具2 三组零重叠；
-   工具2 的三组并集直接复用本页 runTool2At 的结果，不复制第二份工具2 代码。 */
-
-/** 在给定号码池内按分数贪心选 7 码（组内互不重复，带三区/波色/尾数与大小均衡） */
-function selectPoolSeven(pool, scoreMap) {
-  const sorted = [...pool].sort((a, b) => scoreMap[b] - scoreMap[a] || a - b);
-  const chosen = [];
-  const zCnt = [0, 0, 0, 0];
-  const cCnt = { red: 0, blue: 0, green: 0 };
-  const tCnt = new Uint8Array(10);
-  const used = new Set();
-  for (const strict of [true, false]) {
-    for (const n of sorted) {
-      if (chosen.length >= 7) break;
-      if (used.has(n)) continue;
-      const z = zoneOf(n), c = WAVE_MAP[n], tl = n % 10;
-      if (strict && (zCnt[z] >= 3 || cCnt[c] >= 3 || tCnt[tl] >= 2)) continue;
-      chosen.push(n); used.add(n); zCnt[z]++; cCnt[c]++; tCnt[tl]++;
-    }
-  }
-
-  /* 盲区池本身是「工具2 没覆盖的号」，小号天然更多，纯按分数取 7 码会一边倒压在小号上
-     （回放里大号≤2 个的单组占 13%）。这里只做一步小幅度的大小均衡：
-     大号少于 3 个时，用池里分数最高的小号换掉分数最低的组内小号。 */
-  const isBigNum = (n) => n >= 25;
-  const bigOf = (list) => list.filter(isBigNum).length;
-  let guard = 0;
-  while (bigOf(chosen) < 3 && guard++ < 3) {
-    const outSmall = [...chosen].filter((n) => !isBigNum(n))
-      .sort((a, b) => scoreMap[a] - scoreMap[b] || b - a)[0];
-    const inBig = sorted.find((n) => isBigNum(n) && !used.has(n));
-    if (outSmall == null || inBig == null) break;
-    chosen[chosen.indexOf(outSmall)] = inBig;
-    used.delete(outSmall); used.add(inBig);
-    zCnt[zoneOf(outSmall)]--; cCnt[WAVE_MAP[outSmall]]--; tCnt[outSmall % 10]--;
-    zCnt[zoneOf(inBig)]++; cCnt[WAVE_MAP[inBig]]++; tCnt[inBig % 10]++;
-  }
-
-  return chosen.sort((a, b) => a - b);
-}
-
 /**
- * 盲区互补三组计划：先拿工具2 的三组并集当「已覆盖」，其余号码组成盲区池。
- * 三套打分对全 49 码计算（参与六组统一排序），但每组只从池内提名 7 码 ——
- * 「打分全量、提名守池」，两引擎三组零重叠不变。只用目标期以前的有效开奖，无未来函数。
- *
- * @param {object[]} usableAsc 升序有效开奖
- * @param {number} P 目标期之前的期数
- * @param {object} [basePlan] 已算好的 runTool2At 结果（避免重复计算）
- * @returns {Promise<{groups:{relay:number[],mid:number[],drain:number[]}, union:number[], maps:{relay:Float64Array,mid:Float64Array,drain:Float64Array}}>}
- */
-async function computeBlindPlan(usableAsc, P, year, periodNum, dateStr, basePlan) {
-  const base = basePlan || await runTool2At(usableAsc, P, year, periodNum, dateStr);
-  const effDate = dateStr || (P > 0 ? usableAsc[P - 1].date : `${year}-01-01`);
-  const baseZIdx = yearZodiacBaseIdx(effDate);
-  const covered = new Set(base.union);
-
-  const pool = [];
-  for (let n = 1; n <= 49; n++) if (!covered.has(n)) pool.push(n);
-
-  const nF3 = new Int16Array(50), nF10 = new Int16Array(50), aF30 = new Int16Array(50);
-  const allOmit = new Int16Array(50).fill(60);
-  const spOmit = new Int16Array(50).fill(100);
-  const zSp25 = new Int16Array(12), tSp25 = new Int16Array(10);
-
-  for (let k = 1; k <= 90 && P - k >= 0; k++) {
-    const rec = usableAsc[P - k];
-    if (spOmit[rec.special] === 100) spOmit[rec.special] = k - 1;
-    for (const x of rec.raw7) {
-      if (allOmit[x] === 60) allOmit[x] = k - 1;
-      if (k <= 30) aF30[x]++;
-    }
-    if (k <= 3) for (const x of rec.numbers) nF3[x]++;
-    if (k <= 10) for (const x of rec.numbers) nF10[x]++;
-    if (k <= 25) {
-      zSp25[((baseZIdx - (rec.special - 1)) % 12 + 12) % 12]++;
-      tSp25[rec.special % 10]++;
-    }
-  }
-
-  const lastNorm = new Set(P > 0 ? usableAsc[P - 1].numbers : []);
-  const lastRaw = new Set(P > 0 ? usableAsc[P - 1].raw7 : []);
-  const lastSp = P > 0 ? usableAsc[P - 1].special : -1;
-
-  const relayMap = new Float64Array(50);
-  const midMap = new Float64Array(50);
-  const drainMap = new Float64Array(50);
-
-  for (let n = 1; n <= 49; n++) {
-    const zIdx = ((baseZIdx - (n - 1)) % 12 + 12) % 12;
-    const tl = n % 10;
-    const clamp = (n > 1 && n < 49 && lastRaw.has(n - 1) && lastRaw.has(n + 1)) ? 0.45 : 0;
-    const mirror = (lastSp > 0 && n + lastSp === 50) ? 0.50 : 0;
-
-    // #4 正码传导：近 1~3 期正码预热 + 30 期全奖托底 + 夹号 / 合50 联动
-    relayMap[n] = (lastNorm.has(n) ? 1.35 : 0)
-                + 1.10 * nF3[n]
-                + 0.45 * nF10[n]
-                + 0.25 * aF30[n]
-                + clamp + mirror
-                + 0.20 * tSp25[tl];
-
-    // #5 中段蓄力：特码遗漏 16~30 期黄金断层窗（工具2 极热与极冷之间的真空带）
-    const midPeak = Math.exp(-Math.pow((spOmit[n] - 23) / 7.5, 2));
-    midMap[n] = 2.40 * midPeak
-              + (spOmit[n] >= 16 && spOmit[n] <= 30 ? 0.85 : 0)
-              + 0.25 * tSp25[tl]
-              + (zSp25[zIdx] <= 1 ? 0.45 : 0)
-              + (nF3[n] >= 1 ? 0.40 : 0);
-
-    // #6 肖热透支：近 25 期活跃生肖 + 7~15 期浅冷 + 全奖沉寂
-    drainMap[n] = (zSp25[zIdx] >= 4 ? 1.80 : zSp25[zIdx] === 3 ? 0.85 : 0)
-                + (spOmit[n] >= 7 && spOmit[n] <= 15 ? 1.15 : 0)
-                + (allOmit[n] >= 10 ? 0.75 : 0)
-                + (tSp25[tl] <= 1 ? 0.40 : 0);
-  }
-
-  const groups = {
-    relay: selectPoolSeven(pool, relayMap),
-    mid: selectPoolSeven(pool, midMap),
-    drain: selectPoolSeven(pool, drainMap)
-  };
-  const union = [...new Set([...groups.relay, ...groups.mid, ...groups.drain])].sort((a, b) => a - b);
-  return { groups, union, maps: { relay: relayMap, mid: midMap, drain: drainMap } };
-}
-
-/**
- * 三策略统一评分（不做任何排除，49 码全部参与排序）
+ * 三策略统一评分（不做任何剔除，49 码全部参与排序）
  *
  * 1. 先算出 49 码在 #1 热态 / #2 遗漏 / #3 周期 三张评分表里的百分位（0~1，最高分=1）；
  * 2. 综合分 = 0.40×热态百分位 + 0.34×遗漏百分位 + 0.26×周期百分位；
@@ -2068,13 +1919,6 @@ const STRATEGY_WEIGHTS = { hot: 0.40, cold: 0.34, cycle: 0.26 };
 const GROUP_BONUS = { hot: 0.30, cold: 0.24, cycle: 0.18 };
 const CONSENSUS_BONUS = 0.12;
 
-/* 六组统一口径（打分全量、提名守池）：
-   工具2 三组占 60%（保持原 0.40/0.34/0.26 的相对比例），盲区三组占 40% 等权；
-   组内加成沿用工具2 的 0.30/0.24/0.18，盲区三组取其中最低档 0.18 等权；
-   共识 +0.12 规则不变 —— 两引擎三组零重叠，≥2 组命中必然发生在同一引擎内。 */
-const STRATEGY_WEIGHTS6 = { hot: 0.24, cold: 0.20, cycle: 0.16, relay: 0.14, mid: 0.13, drain: 0.13 };
-const GROUP_BONUS6 = { hot: 0.30, cold: 0.24, cycle: 0.18, relay: 0.18, mid: 0.18, drain: 0.18 };
-
 function strategyPercentile(map) {
   const entries = [];
   for (let n = 1; n <= 49; n++) entries.push([n, map[n]]);
@@ -2084,11 +1928,7 @@ function strategyPercentile(map) {
   return out;
 }
 
-function scoreAllNumbers(scores, groups, blind) {
-  // 传入 blind = 六组统一口径（页面路径）；不传 = 工具2 三组口径（单引擎自检用）
-  const six = !!(blind && blind.maps && blind.groups);
-  const w = six ? STRATEGY_WEIGHTS6 : STRATEGY_WEIGHTS;
-  const bonusOf = six ? GROUP_BONUS6 : GROUP_BONUS;
+function scoreAllNumbers(scores, groups) {
   const pct = {
     hot: strategyPercentile(scores.hot),
     cold: strategyPercentile(scores.cold),
@@ -2099,15 +1939,7 @@ function scoreAllNumbers(scores, groups, blind) {
     cold: new Set(groups.cold),
     cycle: new Set(groups.cycle)
   };
-  if (six) {
-    pct.relay = strategyPercentile(blind.maps.relay);
-    pct.mid = strategyPercentile(blind.maps.mid);
-    pct.drain = strategyPercentile(blind.maps.drain);
-    members.relay = new Set(blind.groups.relay);
-    members.mid = new Set(blind.groups.mid);
-    members.drain = new Set(blind.groups.drain);
-  }
-  const keys = six ? ['hot', 'cold', 'cycle', 'relay', 'mid', 'drain'] : ['hot', 'cold', 'cycle'];
+  const keys = ['hot', 'cold', 'cycle'];
   const rows = [];
   for (let n = 1; n <= 49; n++) {
     const inSet = {};
@@ -2115,15 +1947,14 @@ function scoreAllNumbers(scores, groups, blind) {
     for (const key of keys) {
       inSet[key] = members[key].has(n);
       if (inSet[key]) hitCount++;
-      base += w[key] * pct[key][n];
+      base += STRATEGY_WEIGHTS[key] * pct[key][n];
     }
     let bonus = 0;
-    for (const key of keys) if (inSet[key]) bonus += bonusOf[key];
+    for (const key of keys) if (inSet[key]) bonus += GROUP_BONUS[key];
     if (hitCount >= 2) bonus += CONSENSUS_BONUS;
     rows.push({
       n, score: Math.round((base + bonus) * 10000) / 10000, hitCount,
-      inHot: inSet.hot, inCold: inSet.cold, inCycle: inSet.cycle,
-      inRelay: !!inSet.relay, inMid: !!inSet.mid, inDrain: !!inSet.drain
+      inHot: inSet.hot, inCold: inSet.cold, inCycle: inSet.cycle
     });
   }
   rows.sort((a, b) => b.score - a.score || a.n - b.n);
@@ -2256,55 +2087,41 @@ function heatBandLabels(scope) {
 }
 
 /* ==================== 主推候选排序（三策略综合评分，全 49 码参与） ==================== */
-function rankCandidatesFromPlan(plan, blind) {
-  return scoreAllNumbers(plan.scores, plan.groups, blind).map(r => r.n);
+function rankCandidatesFromPlan(plan) {
+  return scoreAllNumbers(plan.scores, plan.groups).map(r => r.n);
 }
 
 function pickTagOf(row, n) {
   const groups = row.plan.groups;
   const scores = row.plan.scores;
-  const blind = row.blind || null;
-  const bg = blind ? blind.groups : null;
   const hit = {
-    hot: groups.hot.includes(n), cold: groups.cold.includes(n), cycle: groups.cycle.includes(n),
-    relay: bg ? bg.relay.includes(n) : false,
-    mid: bg ? bg.mid.includes(n) : false,
-    drain: bg ? bg.drain.includes(n) : false
+    hot: groups.hot.includes(n), cold: groups.cold.includes(n), cycle: groups.cycle.includes(n)
   };
   const t2Count = (hit.hot ? 1 : 0) + (hit.cold ? 1 : 0) + (hit.cycle ? 1 : 0);
-  const blCount = (hit.relay ? 1 : 0) + (hit.mid ? 1 : 0) + (hit.drain ? 1 : 0);
   let source, cls;
   if (t2Count >= 3) { source = '三策共识'; cls = 'is-dual'; }
   else if (t2Count === 2) { source = '双策共振'; cls = 'is-dual'; }
   else if (hit.hot) { source = '热态'; cls = 'is-hot'; }
   else if (hit.cold) { source = '遗漏'; cls = 'is-cold'; }
   else if (hit.cycle) { source = '周期'; cls = 'is-cycle'; }
-  // 盲区三组与工具2 三组零重叠，跨引擎不会同时命中
-  else if (blCount >= 2) { source = '盲区双选'; cls = 'is-dual'; }
-  else if (hit.relay) { source = '传导'; cls = 'is-relay'; }
-  else if (hit.mid) { source = '蓄力'; cls = 'is-mid'; }
-  else if (hit.drain) { source = '肖热'; cls = 'is-drain'; }
   else { source = '综合'; cls = ''; }
 
-  // 可解释性：标签附六组综合名次；悬停给出综合名次 + 各组组内名次
+  // 可解释性：标签附综合名次；悬停给出综合名次 + 各组组内名次
   const rank = Array.isArray(row.ranked) ? row.ranked.indexOf(n) + 1 : 0;
   const text = rank > 0 ? `${source}·#${rank}` : source;
   const titles = [];
-  if (rank > 0) titles.push(`六组综合第 ${rank} 名`);
+  if (rank > 0) titles.push(`综合第 ${rank} 名`);
   const groupDefs = [
     ['热态', groups.hot, scores.hot],
     ['遗漏', groups.cold, scores.cold],
-    ['周期', groups.cycle, scores.cycle],
-    ['传导', bg ? bg.relay : null, blind && blind.maps ? blind.maps.relay : null],
-    ['蓄力', bg ? bg.mid : null, blind && blind.maps ? blind.maps.mid : null],
-    ['肖热', bg ? bg.drain : null, blind && blind.maps ? blind.maps.drain : null]
+    ['周期', groups.cycle, scores.cycle]
   ];
   for (const [name, list, map] of groupDefs) {
-    if (!list || !map || !list.includes(n)) continue;
+    if (!list.includes(n)) continue;
     const groupRank = 1 + list.filter(m => map[m] > map[n] + 1e-9).length;
     titles.push(`${name}组第 ${groupRank} 名`);
   }
-  if (!rank && !titles.length) titles.push('按六组综合分截取');
+  if (!rank && !titles.length) titles.push('按综合分截取');
   return { text, cls, title: titles.join(' · ') };
 }
 
@@ -2312,10 +2129,7 @@ function pickTagOf(row, n) {
 const THERMO_DEFS = [
   { key: 'hitHot', code: '#1', name: '热态', color: '#e54b4b', desc: '近期活跃号码' },
   { key: 'hitCold', code: '#2', name: '遗漏', color: '#3b82f6', desc: '久未开出号码' },
-  { key: 'hitCycle', code: '#3', name: '周期', color: '#10a878', desc: '周期均衡池' },
-  { key: 'hitRelay', code: '#4', name: '传导', color: '#7c3aed', desc: '近期正码联动' },
-  { key: 'hitMid', code: '#5', name: '蓄力', color: '#c2410c', desc: '中段遗漏蓄力' },
-  { key: 'hitDrain', code: '#6', name: '肖热', color: '#0e7490', desc: '生肖热浅冷' }
+  { key: 'hitCycle', code: '#3', name: '周期', color: '#10a878', desc: '周期均衡池' }
 ];
 const RECENT_REPLAY_WINDOW = 48;
 const THERMO_WINDOW = 30;
@@ -2326,36 +2140,23 @@ let currentPlanData = null;
 let replayTimer = null;
 let replayBusy = false;
 
-/* 5 / 7 / 10 / 12 码按六组综合分从高到低截取；
-   第 5 档工具2三组并集 = (综合前 12) ∪ (工具2 #1∪#2∪#3 去重)，近 60 期实测 15~21 码；
-   第 6 档双引擎并集 = (综合前 12) ∪ (工具2 #1∪#2∪#3) ∪ (盲区 #4∪#5∪#6) 去重，
-   保证「档位之间严格包含」；两边加起来去重后码数随当期浮动（近 60 期实测 29~38 码）。 */
+/* 5 / 7 / 10 / 12 码按三组综合分从高到低截取；
+   并集全取 = (综合前 12) ∪ (工具2 #1∪#2∪#3 去重)，保证「档位之间严格包含」；
+   两边加起来去重后码数随当期浮动（近 60 期实测 15~21 码）。 */
 const UNION_TIER = 18;
 /** 并集档中始终包含的综合分前 N 码，用来兑现「档位严格包含」 */
 const UNION_BASE = 12;
-/** 工具2三组并集档（变长哨兵）：综合前 12 ∪ 工具2 三组去重，即合并前的旧并集档 */
-const T2U_TIER = 16;
 
-/** 工具2三组并集档号码：综合前 12 ∪ 工具2 三组去重（升序、去重） */
-function tool2UnionTierNumbers(row) {
+/** 并集全取档号码：综合前 12 ∪ 三组去重（升序、去重） */
+function unionTierNumbers(row) {
   if (!row) return [];
   const union = Array.isArray(row.union) ? row.union : [];
   const ranked = Array.isArray(row.ranked) ? row.ranked : [];
   return [...new Set([...ranked.slice(0, UNION_BASE), ...union])].sort((a, b) => a - b);
 }
 
-/** 并集档号码：综合前 12 ∪ 工具2 三组去重 ∪ 盲区三组去重（升序、去重） */
-function unionTierNumbers(row) {
-  if (!row) return [];
-  const union = Array.isArray(row.union) ? row.union : [];
-  const ranked = Array.isArray(row.ranked) ? row.ranked : [];
-  const blind = Array.isArray(row.blindUnion) ? row.blindUnion : [];
-  return [...new Set([...ranked.slice(0, UNION_BASE), ...union, ...blind])].sort((a, b) => a - b);
-}
-
 function picksOfRow(row, tier) {
   if (tier === UNION_TIER) return unionTierNumbers(row);
-  if (tier === T2U_TIER) return tool2UnionTierNumbers(row);
   return row.ranked.slice(0, tier).slice().sort((a, b) => a - b);
 }
 
@@ -2410,25 +2211,17 @@ function unionCountOf(row) {
   return new Set(unionTierNumbers(row)).size;
 }
 
-function t2uCountOf(row) {
-  if (!row) return 0;
-  return new Set(tool2UnionTierNumbers(row)).size;
-}
-
 function renderTierTabs() {
   const wrap = document.getElementById('tierTabs');
   const unionCount = unionCountOf(currentPlanData);
-  const t2uCount = t2uCountOf(currentPlanData);
   // 大字统一为码数（变长档显示当期实际码数），小字统一为规则来源；两组加分组标签
   wrap.innerHTML =
     '<span class="tier-glabel" data-g="score">按分精选</span>' +
     '<span class="tier-glabel" data-g="full">按组全取</span>' +
     TIER_SIZES.map(size => {
       const label = size === UNION_TIER
-        ? (unionCount ? `${unionCount}码<small>双引擎并集</small>` : '双引擎并集')
-        : size === T2U_TIER
-          ? (t2uCount ? `${t2uCount}码<small>工具2三组并集</small>` : '工具2三组并集')
-          : `${size}码<small>高分前${size}</small>`;
+        ? (unionCount ? `${unionCount}码<small>并集全取</small>` : '并集全取')
+        : `${size}码<small>高分前${size}</small>`;
       return `<button type="button" class="tier-btn${size === activeTier ? ' active' : ''}" data-tier="${size}" role="tab" aria-selected="${size === activeTier}">${label}</button>`;
     }).join('');
   wrap.querySelectorAll('button[data-tier]').forEach(btn => {
@@ -2471,7 +2264,7 @@ function renderPicks() {
     <div class="pick-grid">${chips}</div>
     <div class="pick-cost">${buildCostHint(picks)}</div>
     <div class="copy-preview">
-      <span>复制格式（期号 + 码数 + 中文逗号分隔）${activeTier === UNION_TIER ? ` · 双引擎并集共 ${picks.length} 码` : activeTier === T2U_TIER ? ` · 工具2三组并集共 ${picks.length} 码` : ''}</span>
+      <span>复制格式（期号 + 码数 + 中文逗号分隔）${activeTier === UNION_TIER ? ` · 并集全取共 ${picks.length} 码` : ''}</span>
       <code>${copyText}</code>
     </div>
     <div class="pick-mix">${buildMixHint(currentPlanData, picks, activeTier)}</div>
@@ -2511,23 +2304,18 @@ function buildCostHint(picks) {
     <span class="cost-note">（赔率 ${TIER_ODDS} 倍，回报率 ${rtp}%，与选号方式无关）</span>`;
 }
 
-/** 入选路径：本档号码分别由哪条规则带进来（六组统一排序后可追溯） */
+/** 入选路径：本档号码分别由哪条规则带进来（统一排序后可追溯） */
 function buildPathHint(row, picks, tier = activeTier) {
   if (!row || !picks.length) return '';
   const ranked = Array.isArray(row.ranked) ? row.ranked : [];
   const top = new Set(ranked.slice(0, UNION_BASE));
   const g = (row.plan && row.plan.groups) || {};
   const t2 = new Set([...(g.hot || []), ...(g.cold || []), ...(g.cycle || [])]);
-  const bg = row.blind ? row.blind.groups : {};
-  const bl = new Set([...(bg.relay || []), ...(bg.mid || []), ...(bg.drain || [])]);
   const cnt = (set) => picks.filter(x => set.has(x)).length;
   if (tier === UNION_TIER) {
-    return `<b>入选路径</b>综合前${UNION_BASE} ${cnt(top)} 个 · 工具2三组 ${cnt(t2)} 个 · 盲区三组 ${cnt(bl)} 个（来源有重叠，去重后 ${picks.length} 码）`;
+    return `<b>入选路径</b>综合前${UNION_BASE} ${cnt(top)} 个 · 三组 ${cnt(t2)} 个（来源有重叠，去重后 ${picks.length} 码）`;
   }
-  if (tier === T2U_TIER) {
-    return `<b>入选路径</b>综合前${UNION_BASE} ${cnt(top)} 个 · 工具2三组 ${cnt(t2)} 个（来源有重叠，去重后 ${picks.length} 码）`;
-  }
-  return `<b>入选路径</b>六组综合分排名第 1~${tier} 名直接截取，每期固定 ${picks.length} 注`;
+  return `<b>入选路径</b>综合分排名第 1~${tier} 名直接截取，每期固定 ${picks.length} 注`;
 }
 
 function buildMixHint(row, picks, tier = activeTier) {
@@ -2535,21 +2323,13 @@ function buildMixHint(row, picks, tier = activeTier) {
   const hotSet = new Set(plan.groups.hot);
   const coldSet = new Set(plan.groups.cold);
   const cycleSet = new Set(plan.groups.cycle);
-  const blind = row.blind ? row.blind.groups : null;
-  const relaySet = new Set(blind ? blind.relay : []);
-  const midSet = new Set(blind ? blind.mid : []);
-  const drainSet = new Set(blind ? blind.drain : []);
-  let hot = 0, cold = 0, cycle = 0, relay = 0, mid = 0, drain = 0, multi = 0;
+  let hot = 0, cold = 0, cycle = 0, multi = 0;
   for (const n of picks) {
     const t2 = (hotSet.has(n) ? 1 : 0) + (coldSet.has(n) ? 1 : 0) + (cycleSet.has(n) ? 1 : 0);
-    const bl = (relaySet.has(n) ? 1 : 0) + (midSet.has(n) ? 1 : 0) + (drainSet.has(n) ? 1 : 0);
-    if (t2 >= 2 || bl >= 2) multi++;
+    if (t2 >= 2) multi++;
     if (hotSet.has(n)) hot++;
     else if (coldSet.has(n)) cold++;
     else if (cycleSet.has(n)) cycle++;
-    if (relaySet.has(n)) relay++;
-    if (midSet.has(n)) mid++;
-    if (drainSet.has(n)) drain++;
   }
   // 用「热态 7」而不是「含热态 7」：前者读作「这 7 个号属于热态」，后者容易被读成「热态有 7 个号」
   const parts = [
@@ -2557,23 +2337,12 @@ function buildMixHint(row, picks, tier = activeTier) {
     `<span class="mix-chip cold">遗漏 ${cold}</span>`,
     `<span class="mix-chip cycle">周期 ${cycle}</span>`
   ];
-  if (tier === UNION_TIER) {
-    parts.push(
-      `<span class="mix-chip relay">传导 ${relay}</span>`,
-      `<span class="mix-chip mid">蓄力 ${mid}</span>`,
-      `<span class="mix-chip drain">肖热 ${drain}</span>`
-    );
-  }
   if (multi) parts.push(`<span class="mix-chip both">其中 ${multi} 个被两组以上选中</span>`);
-  const other = tier === UNION_TIER
-    ? picks.length - hot - cold - cycle - relay - mid - drain
-    : picks.length - hot - cold - cycle;
+  const other = picks.length - hot - cold - cycle;
   if (other > 0) parts.push(`<span class="mix-chip">仅靠综合分 ${other}</span>`);
   const note = tier === UNION_TIER
-    ? '（综合分前 12 码 ∪ 工具2 三组 ∪ 盲区三组 去重，两边加起来，码数随当期浮动）'
-    : tier === T2U_TIER
-      ? '（综合分前 12 码 ∪ 工具2 三组 去重，码数随当期浮动）'
-      : '（按六组综合分排序截取：工具2 三组 60% + 盲区三组 40%）';
+    ? '（综合分前 12 码 ∪ 三组 去重，两边加起来，码数随当期浮动）'
+    : '（按综合分排序截取：热态 40% / 遗漏 34% / 周期 26%）';
   return `<span class="mix-label">本档构成</span>${parts.join('')}<span class="mix-note">${note}</span>
     <button type="button" class="glossary-btn" data-glossary-open>这些词什么意思？</button>`;
 }
@@ -2642,7 +2411,7 @@ function renderThermometer() {
     </div>`;
   }).join('');
 
-  // 基线说明：上面六行是「六组各自 7 码」，与当前档位是两回事，必须分别写清
+  // 基线说明：上面三行是「三组各自 7 码」，与当前档位是两回事，必须分别写清
   const tierP = tierHitProb();
   const tierK = currentTierCount();
   const tierSt = binomStats(n, tierP);
@@ -2650,28 +2419,21 @@ function renderThermometer() {
   const tierHi = Math.min(n, tierSt.mean + 1.96 * tierSt.sd);
   const percent = (v) => `${(v / n * 100).toFixed(0)}%`;
   document.getElementById('thermoBaseline').textContent =
-    `本表六组各 7 码：单组随机基线 ${pctBandText(p, n)}，${n} 期里落在 ${Math.round(lo)}~${Math.round(hi)} 次（${percent(lo)}~${percent(hi)}）都算正常波动。` +
+    `本表三组各 7 码：单组随机基线 ${pctBandText(p, n)}，${n} 期里落在 ${Math.round(lo)}~${Math.round(hi)} 次（${percent(lo)}~${percent(hi)}）都算正常波动。` +
     `当前主推档位「${tierLabel()}」覆盖 ${tierK}/49，基线 ${(tierP * 100).toFixed(1)}%、正常区间 ${percent(tierLo)}~${percent(tierHi)}（见页面底部命中简表的汇总行）。` +
     `短期高低多为随机起伏，暂不足以判断优劣。`;
 }
 
-/* 三策略号码：展开查看 #1 热态 / #2 遗漏 / #3 周期 / #4 传导 / #5 蓄力 / #6 肖热 六组各 7 码 */
+/* 三策略号码：展开查看 #1 热态 / #2 遗漏 / #3 周期 三组各 7 码 */
 const STRATEGY_GROUP_KEYS = [
   { key: 'hot', def: THERMO_DEFS[0] },
   { key: 'cold', def: THERMO_DEFS[1] },
-  { key: 'cycle', def: THERMO_DEFS[2] },
-  { key: 'relay', def: THERMO_DEFS[3] },
-  { key: 'mid', def: THERMO_DEFS[4] },
-  { key: 'drain', def: THERMO_DEFS[5] }
+  { key: 'cycle', def: THERMO_DEFS[2] }
 ];
 
 function strategyGroupCodes(row, key) {
-  if (!row) return [];
-  const blindKeys = ['relay', 'mid', 'drain'];
-  const source = blindKeys.includes(key)
-    ? (row.blind ? row.blind.groups : null)
-    : (row.plan ? row.plan.groups : null);
-  const raw = source ? source[key] : null;
+  if (!row || !row.plan) return [];
+  const raw = row.plan.groups[key];
   return Array.isArray(raw) ? [...raw].sort((a, b) => a - b) : [];
 }
 
@@ -2681,7 +2443,7 @@ function renderStrategyCodes() {
   const row = currentPlanData;
   const hint = document.getElementById('strategySummaryHint');
   if (!row || !row.plan) {
-    body.innerHTML = emptyStateHtml('六组号码暂不可用', '还没有可用数据来计算 #1~#6 六组', { label: '去同步最新开奖', action: 'sync' });
+    body.innerHTML = emptyStateHtml('三组号码暂不可用', '还没有可用数据来计算 #1~#3 三组', { label: '去同步最新开奖', action: 'sync' });
     if (hint) hint.textContent = '暂不可用';
     return;
   }
@@ -2700,15 +2462,11 @@ function renderStrategyCodes() {
     </div>`;
   };
   const t2Union = [...new Set(row.union)];
-  const blindUnion = [...new Set(row.blindUnion || [])];
-  const t2uCount = tool2UnionTierNumbers(row).length;
   const mergedCount = unionTierNumbers(row).length;
   body.innerHTML =
-    `<div class="strategy-group-head">工具2 三组<span class="sg-sub">综合分来源 · 5/7/10/12 码 · 工具2三组并集档</span></div>` +
-    groups.slice(0, 3).map(renderItem).join('') +
-    `<div class="strategy-group-head">盲区互补三组<span class="sg-sub">只在工具2 三组之外选号 · 零重叠</span></div>` +
-    groups.slice(3).map(renderItem).join('') +
-    `<div class="strategy-note">工具2 三组去重 ${t2Union.length} 个、盲区三组去重 ${blindUnion.length} 个（两边互不重叠）；「工具2三组并集」= 综合分前 ${UNION_BASE} 码 ∪ 工具2 三组 去重（${t2uCount} 个），「双引擎并集」再并上盲区三组，两边加起来当期共 ${mergedCount} 个号码。</div>`;
+    `<div class="strategy-group-head">工具2 三组<span class="sg-sub">综合分来源 · 5/7/10/12 码 · 并集全取档</span></div>` +
+    groups.map(renderItem).join('') +
+    `<div class="strategy-note">三组去重 ${t2Union.length} 个；「并集全取」= 综合分前 ${UNION_BASE} 码 ∪ 三组 去重，两边加起来当期共 ${mergedCount} 个号码（码数随当期浮动）。</div>`;
 }
 
 /* ==================== 概率看板用的纯数学工具（不依赖任何数据） ==================== */
@@ -2740,19 +2498,18 @@ function pctBandText(p, n = THERMO_WINDOW) {
 
 /** 当前档位当期实际码数（并集档随期浮动） */
 function currentTierCount() {
-  return currentPicks().length || (activeTier === UNION_TIER || activeTier === T2U_TIER ? 0 : activeTier);
+  return currentPicks().length || (activeTier === UNION_TIER ? 0 : activeTier);
 }
 
 /** 档位中文名 */
 function tierLabel(tier = activeTier) {
-  if (tier === UNION_TIER) return '双引擎并集';
-  if (tier === T2U_TIER) return '工具2三组并集';
+  if (tier === UNION_TIER) return '并集全取';
   return `${tier}码`;
 }
 
 /** 当前档位的单期命中概率（随机基线） */
 function tierHitProb(tier = activeTier) {
-  const k = tier === UNION_TIER || tier === T2U_TIER ? currentTierCount() : tier;
+  const k = tier === UNION_TIER ? currentTierCount() : tier;
   return k > 0 && k <= 49 ? k / 49 : 0;
 }
 
@@ -2841,15 +2598,11 @@ async function renderMainPick() {
   const plan = await runTool2At(activeUsable, activeUsable.length, p.year, p.periodNum, periodToDate(p.year, p.periodNum));
   // 选号现在是异步的（求解器模块可能仍在加载）：期间数据可能已被同步覆盖，需重新校对目标期
   if (expectedNextLabel() !== nextLbl) return;
-  const blind = await computeBlindPlan(activeUsable, activeUsable.length, p.year, p.periodNum, periodToDate(p.year, p.periodNum), plan);
-  if (expectedNextLabel() !== nextLbl) return;
   currentPlanData = {
     label: nextLbl,
     plan,
-    ranked: rankCandidatesFromPlan(plan, blind),
-    union: [...plan.union],
-    blind,
-    blindUnion: [...blind.union]
+    ranked: rankCandidatesFromPlan(plan),
+    union: [...plan.union]
   };
   renderTierTabs();
   renderPicks();
@@ -2930,8 +2683,7 @@ function renderLockArea(targetLabel) {
     btn.textContent = '解除锁定';
     btn.disabled = false;
     current.hidden = false;
-    const tierText = lockedPlan.tier === UNION_TIER ? `双引擎并集 ${picks.length} 码`
-      : lockedPlan.tier === T2U_TIER ? `工具2三组并集 ${picks.length} 码`
+    const tierText = lockedPlan.tier === UNION_TIER ? `并集全取 ${picks.length} 码`
       : `${lockedPlan.tier || picks.length} 码`;
     // 用户切档后仍然看到旧档位的锁定号码，需要明确提示当前正在看哪一档
     const tierMismatch = lockedPlan.tier !== activeTier
@@ -2954,7 +2706,7 @@ function renderLockArea(targetLabel) {
     const when = new Date(log.archivedAt || log.createdAt).toLocaleString('zh-CN');
     const picks = (log.picks && log.picks.length) ? log.picks : log.opt;
     const result = log.special
-      ? `特码 ${lockBallHtml(log.special)} · ${log.tier === UNION_TIER ? `双引擎并集 ${picks.length}码` : log.tier === T2U_TIER ? `工具2三组并集 ${picks.length}码` : `${log.tier || picks.length}码`}${log.hitPicks ? '命中' : '未中'}`
+      ? `特码 ${lockBallHtml(log.special)} · ${log.tier === UNION_TIER ? `并集全取 ${picks.length}码` : `${log.tier || picks.length}码`}${log.hitPicks ? '命中' : '未中'}`
       : log.stale ? '未开奖前已过期 · 快照已存档' : '锁定快照';
     return `<div class="lock-record"><strong>${escapeHtml(log.label)}</strong> &nbsp; ${result}<br><small>锁定于 ${escapeHtml(when)}（本机时间）</small><div class="numbers">${picks.map(lockBallHtml).join('')}</div></div>`;
   }).join('') : '<div class="empty">暂无锁定记录</div>';
@@ -3029,8 +2781,7 @@ function renderHeatSection(usable) {
 function renderHistoryHead() {
   const suffix = `${activeTier}`;
   const actual = currentPlanData ? currentPicks().length : 0;
-  const label = activeTier === UNION_TIER ? `当前双引擎并集${actual ? `（${actual}码）` : ''}`
-    : activeTier === T2U_TIER ? `当前工具2三组并集${actual ? `（${actual}码）` : ''}`
+  const label = activeTier === UNION_TIER ? `当前并集${actual ? `（${actual}码）` : ''}`
     : `当前${suffix}码${actual ? `（${actual}码）` : ''}`;
   const a = document.getElementById('recentTierColHead');
   const b = document.getElementById('modalTableTierHead');
@@ -3038,7 +2789,6 @@ function renderHistoryHead() {
   if (a) a.textContent = label;
   if (b) b.textContent = label;
   if (c) c.innerHTML = activeTier === UNION_TIER ? `${label}<small>两边加起来去重</small>`
-    : activeTier === T2U_TIER ? `${label}<small>工具2三组去重</small>`
     : `${label}<small>综合分截取</small>`;
 }
 
@@ -3057,7 +2807,7 @@ function historyRowHtml(r, tier) {
   const cell = (hit, cls = 'hit') => hit
     ? `<span class="badge ${cls}">${pad2(r.special)}</span>`
     : '<span class="miss-dot" aria-label="未中">·</span>';
-  const anyHit = tierHitOf(r, tier) || r.hitHot || r.hitCold || r.hitCycle || r.hitRelay || r.hitMid || r.hitDrain;
+  const anyHit = tierHitOf(r, tier) || r.hitHot || r.hitCold || r.hitCycle;
   return `<tr class="main-row${anyHit ? ' row-hit' : ''}" data-lbl="${escapeHtml(r.label)}">
     <td class="col-period">${escapeHtml(r.label)}</td>
     <td>${drawBallsHtml(r.raw7)}</td>
@@ -3065,9 +2815,6 @@ function historyRowHtml(r, tier) {
     <td>${cell(r.hitHot)}</td>
     <td>${cell(r.hitCold)}</td>
     <td>${cell(r.hitCycle)}</td>
-    <td>${cell(r.hitRelay)}</td>
-    <td>${cell(r.hitMid)}</td>
-    <td>${cell(r.hitDrain)}</td>
     <td><button type="button" class="exp-btn" data-exp="${escapeHtml(r.label)}">展开 ▾</button></td>
   </tr>`;
 }
@@ -3076,7 +2823,7 @@ function renderRecentHistory() {
   const rows = recentPlanRows(RECENT_TABLE_WINDOW).slice().reverse();
   document.getElementById('historyBody').innerHTML = rows.length
     ? rows.map(r => historyRowHtml(r, activeTier)).join('')
-    : '<tr><td colspan="10" class="empty">暂无数据</td></tr>';
+    : '<tr><td colspan="7" class="empty">暂无数据</td></tr>';
   const hit = rows.filter(r => tierHitOf(r, activeTier)).length;
   const name = tierLabel();
   document.getElementById('recentSummary').textContent =
@@ -3111,7 +2858,6 @@ async function cacheReplayRow(usable, i) {
   const d = usable[i];
   if (planCache.has(d.label)) return;
   const plan = await runTool2At(usable, i, d.year, d.periodNum, d.date);
-  const blind = await computeBlindPlan(usable, i, d.year, d.periodNum, d.date, plan);
   const sp = d.special;
   const row = {
     label: d.label,
@@ -3119,23 +2865,16 @@ async function cacheReplayRow(usable, i) {
     date: d.date,
     raw7: d.raw7,
     special: sp,
-    ranked: rankCandidatesFromPlan(plan, blind),
+    ranked: rankCandidatesFromPlan(plan),
     union: [...plan.union],
     hot: plan.groups.hot,
     cold: plan.groups.cold,
     cycle: plan.groups.cycle,
     hitHot: plan.groups.hot.includes(sp),
     hitCold: plan.groups.cold.includes(sp),
-    hitCycle: plan.groups.cycle.includes(sp),
-    relay: blind.groups.relay,
-    mid: blind.groups.mid,
-    drain: blind.groups.drain,
-    hitRelay: blind.groups.relay.includes(sp),
-    hitMid: blind.groups.mid.includes(sp),
-    hitDrain: blind.groups.drain.includes(sp),
-    blindUnion: [...blind.union]
+    hitCycle: plan.groups.cycle.includes(sp)
   };
-  // 并集档命中按当期实际并集（综合前12 ∪ 工具2三组 ∪ 盲区三组）核对
+  // 并集档命中按当期实际并集（综合前12 ∪ 三组）核对
   row.hitUnion = unionTierNumbers(row).includes(sp);
   planCache.set(d.label, row);
 }
@@ -3214,9 +2953,6 @@ function renderYearlyTable(allRows) {
       ${replayRateCell(rows, r => r.hitHot)}
       ${replayRateCell(rows, r => r.hitCold)}
       ${replayRateCell(rows, r => r.hitCycle)}
-      ${replayRateCell(rows, r => r.hitRelay)}
-      ${replayRateCell(rows, r => r.hitMid)}
-      ${replayRateCell(rows, r => r.hitDrain)}
       ${replayRateCell(rows, r => r.hitUnion)}
     </tr>`;
   };
@@ -3263,7 +2999,7 @@ function renderHistoryModal() {
   const slice = rows.slice().reverse().slice(0, modalHistoryLimit);
   document.getElementById('fullHistoryBody').innerHTML = slice.length
     ? slice.map(r => historyRowHtml(r, activeTier)).join('')
-    : '<tr><td colspan="10" class="empty">没有符合条件的期数</td></tr>';
+    : '<tr><td colspan="7" class="empty">没有符合条件的期数</td></tr>';
 
   const bar = document.getElementById('modalMoreBar');
   const shown = slice.length, total = rows.length;
@@ -3394,9 +3130,6 @@ function showEntryFlash(record, usable) {
   if (rec?.hitHot) hits.push('#1 热态');
   if (rec?.hitCold) hits.push('#2 遗漏');
   if (rec?.hitCycle) hits.push('#3 周期');
-  if (rec?.hitRelay) hits.push('#4 传导');
-  if (rec?.hitMid) hits.push('#5 蓄力');
-  if (rec?.hitDrain) hits.push('#6 肖热');
   const hitTxt = hits.length ? `命中 <b>${hits.join('、')}</b>` : '未中';
   const incTxt = (snap?.increased || []).map(x => `<b>${pad2(x.n)}</b>(${x.prev}→${x.curr})`).join('、') || '无';
   const el = document.getElementById('entryFlash');
@@ -3539,13 +3272,10 @@ function bindHistoryDetail(tbodyId) {
     const picks = picksOfRow(r, activeTier);
     const colCount = tr.closest('table')?.querySelectorAll('thead th').length || 8;
     tr.insertAdjacentHTML('afterend', `<tr class="detail-row"><td colspan="${colCount}"><div class="detail-groups">
-      ${renderGrp(activeTier === UNION_TIER ? `双引擎并集 ${picks.length}码` : activeTier === T2U_TIER ? `工具2三组并集 ${picks.length}码` : `推荐 ${picks.length}码`, picks)}
+      ${renderGrp(activeTier === UNION_TIER ? `并集全取 ${picks.length}码` : `推荐 ${picks.length}码`, picks)}
       ${renderGrp('#1 热态', r.hot)}
       ${renderGrp('#2 遗漏', r.cold)}
       ${renderGrp('#3 周期', r.cycle)}
-      ${renderGrp('#4 传导', r.relay || [])}
-      ${renderGrp('#5 蓄力', r.mid || [])}
-      ${renderGrp('#6 肖热', r.drain || [])}
     </div></td></tr>`);
     btn.textContent = '收起 ▴';
   });
@@ -3723,7 +3453,7 @@ function init() {
       lockedPlan = null;
     } else {
       if (!currentPlanData) return;
-      lockedPlan = lockPlanFromModel({ ...currentPlanData.plan, ranked: currentPlanData.ranked, blindUnion: currentPlanData.blindUnion }, target, activeTier);
+      lockedPlan = lockPlanFromModel({ ...currentPlanData.plan, ranked: currentPlanData.ranked }, target, activeTier);
     }
     if (!saveManual()) return;
     renderLockArea(expectedNextLabel());
@@ -3890,6 +3620,6 @@ window.noteSync = {
 
 init();
 </script>
-<script type="module" src="./src/note-sync.js?v=2026.12.15-r34"></script>
+<script type="module" src="./src/note-sync.js?v=2026.12.15-r35"></script>
 </body>
 </html>

@@ -95,17 +95,17 @@ test('推荐号码一键复制为中文逗号分隔两位数字', () => {
   for (const size of [5, 7, 10, 12, 18]) {
     assert.ok(html.includes(String(size)), `缺少 ${size} 码档位`);
   }
-  // 5/7/10/12 码按六组综合分截取；并集档 = 综合前 12 ∪ 六组去重（保证档位严格包含）
+  // 5/7/10/12 码按三组综合分截取；并集全取 = 综合前 12 ∪ 三组去重（保证档位严格包含）
   assert.ok(html.includes("if (tier === UNION_TIER) return unionTierNumbers(row);"), '并集档应走独立分支');
   assert.ok(html.includes('const UNION_TIER = 18;'), '18 码档位应标记为并集口径');
-  assert.ok(html.includes('const T2U_TIER = 16;'), '16 码档位应标记为工具2三组并集口径');
-  assert.ok(html.includes('if (tier === T2U_TIER) return tool2UnionTierNumbers(row);'), '工具2三组并集档应走独立分支');
+  assert.ok(!html.includes('T2U_TIER'), '单引擎版不应再有 16 码中间档');
   assert.ok(html.includes('const UNION_BASE = 12;'), '并集档需包含综合分前 12 码');
   assert.ok(
-    html.includes('return [...new Set([...ranked.slice(0, UNION_BASE), ...union, ...blind])].sort((a, b) => a - b);'),
-    '并集号码应为「综合前 12 ∪ 工具2 三组去重 ∪ 盲区三组去重」并升序'
+    html.includes('return [...new Set([...ranked.slice(0, UNION_BASE), ...union])].sort((a, b) => a - b);'),
+    '并集号码应为「综合前 12 ∪ 三组去重」并升序'
   );
-  assert.ok(html.includes('async function computeBlindPlan'), '应内置盲区互补引擎');
-  assert.ok(html.includes('function selectPoolSeven'), '盲区引擎应在池内选 7 码');
+  assert.ok(!html.includes('computeBlindPlan'), '单引擎版不应再有盲区引擎');
+  assert.ok(!html.includes('selectPoolSeven'), '单引擎版不应再有池内选号');
   assert.ok(html.includes('const STRATEGY_WEIGHTS = { hot: 0.40, cold: 0.34, cycle: 0.26 };'), '应保留三策略权重');
+  assert.ok(html.includes('const TIER_SIZES = [5, 7, 10, 12, 18];'), '档位应为 5/7/10/12 + 并集全取');
 });
