@@ -87,8 +87,10 @@ test('推荐号码一键复制为中文逗号分隔两位数字', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /function currentPicksText\(\) \{ return currentPicks\(\)\.map\(pad2\)\.join\(COPY_SEPARATOR\); \}/);
   assert.ok(html.includes("const COPY_SEPARATOR = '，';"), '复制分隔符应为中文全角逗号');
-  assert.ok(html.includes('复制格式（中文逗号分隔）'), '复制预览文案应说明中文逗号');
-  assert.match(html, /copyBtn\.setAttribute\('data-copy', currentPicksText\(\)\)/);
+  assert.ok(html.includes('复制格式（期号 + 码数 + 中文逗号分隔）'), '复制预览文案应说明期号与中文逗号');
+  assert.match(html, /copyBtn\.setAttribute\('data-copy', copyText\)/);
+  assert.ok(html.includes('function buildMainCopyText(picks)'), '复制文本应带期号与码数上下文');
+  assert.ok(html.includes('${expectedNextLabel()}｜${picks.length}码｜'), '复制格式应为「期号｜N码｜号码」');
   assert.ok(html.includes("'data-copy-label', '一键复制推荐号码'"), '复制按钮需带原标签以便复位');
   for (const size of [5, 7, 10, 12, 18]) {
     assert.ok(html.includes(String(size)), `缺少 ${size} 码档位`);
@@ -96,10 +98,14 @@ test('推荐号码一键复制为中文逗号分隔两位数字', () => {
   // 5/7/10/12 码按三策略综合分截取；并集档 = 综合前 12 ∪ 三组去重（保证档位严格包含）
   assert.ok(html.includes("if (tier === UNION_TIER) return unionTierNumbers(row);"), '并集档应走独立分支');
   assert.ok(html.includes('const UNION_TIER = 18;'), '18 码档位应标记为并集口径');
+  assert.ok(html.includes('const T2U_TIER = 16;'), '16 码档位应标记为工具2全取口径');
+  assert.ok(html.includes('if (tier === T2U_TIER) return tool2UnionTierNumbers(row);'), '工具2全取档应走独立分支');
   assert.ok(html.includes('const UNION_BASE = 12;'), '并集档需包含综合分前 12 码');
   assert.ok(
-    html.includes('return [...new Set([...ranked.slice(0, UNION_BASE), ...union])].sort((a, b) => a - b);'),
-    '并集号码应为「综合前 12 ∪ 三组去重」并升序'
+    html.includes('return [...new Set([...ranked.slice(0, UNION_BASE), ...union, ...blind])].sort((a, b) => a - b);'),
+    '并集号码应为「综合前 12 ∪ 工具2 三组去重 ∪ 盲区三组去重」并升序'
   );
+  assert.ok(html.includes('async function computeBlindPlan'), '应内置盲区互补引擎');
+  assert.ok(html.includes('function selectPoolSeven'), '盲区引擎应在池内选 7 码');
   assert.ok(html.includes('const STRATEGY_WEIGHTS = { hot: 0.40, cold: 0.34, cycle: 0.26 };'), '应保留三策略权重');
 });
